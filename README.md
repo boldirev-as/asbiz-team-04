@@ -23,10 +23,16 @@ python -m pytest tests -v
 
 ## команда
 
+- Ксения Сухомлина - [@suhomlina-ka](https://github.com/suhomlina-ka)
+- Ksenia Kashnikova - [@ksss25](https://github.com/ksss25)
+- Александр Болдырев - [@boldirev-as](https://github.com/boldirev-as)
+
+роли участников 1 и 2 распределим между коллегами
+
 | участник | задача | основные файлы |
 | --- | --- | --- |
-| 1 - имя добавим позже | ограничения памяти и контрактов, новые тесты | company/tools.py, tests/test_team.py |
-| 2 - имя добавим позже | агент v1, компактное состояние и бюджет вызовов | company/agent.py |
+| 1 | ограничения памяти и контрактов, новые тесты | company/tools.py, tests/test_team.py |
+| 2 | агент v1, компактное состояние и бюджет вызовов | company/agent.py |
 | 3 - Александр Болдырев, @boldirev-as | прогоны, анализ трасс и отчёт | tools/analyze_traces.py, отчёт_практика_11.md |
 
 каждый работает в своей ветке и делает собственные коммиты
