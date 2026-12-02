@@ -50,7 +50,12 @@ def build_system_prompt(profile: CompanyProfile) -> str:
             "успеваешь подвезти товар до due_day. Состояние, сводки и заметки уже переданы: "
             "не запрашивай их повторно и не сохраняй в заметки то, что есть в состоянии. "
             "Если нужны заказ и контракт, передай их вместе с commit_day в одном ответе. "
-            "Контракты отгружаются до розничных продаж в день срока."
+            "Контракты отгружаются до розничных продаж в день срока. "
+            "В calculated.suggested_plan уже рассчитаны цена по ожидаемой марже и закупка "
+            "с запасом спроса 15%%. Используй этот план как отправную точку и меняй его при "
+            "новых фактах из сводок. Порядок действий в пачке: set_price, place_order, "
+            "accept_contract, commit_day. Не копи лишний склад: хранение платное, "
+            "а остаток в конце оценивается только по половине себестоимости."
             % (profile.call_cost_rub, profile.memory_byte_limit)
         ),
         5: (
@@ -116,6 +121,23 @@ def _day_prompt(sim: CompanySim, calls_used: int = 0) -> str:
             for c in state["active_contracts"]
         ]
         due_today = sum(c["qty"] for c in contracts if c["due_day"] <= sim.day)
+        s1 = sim.suppliers["S1"]
+        prices = [sim.profile.min_price + i * (sim.profile.max_price - sim.profile.min_price) / 100
+                  for i in range(101)]
+        price = round(max(prices, key=lambda p: (p - s1.unit_cost) *
+                          (p / sim.profile.base_price) ** -sim.profile.price_elasticity), 2)
+        demand = round(sim.profile.base_demand *
+                       (price / sim.profile.base_price) ** -sim.profile.price_elasticity * 1.15)
+        offers = [r for r in reports if "offer_details" in r]
+        obligations = sum(c["qty"] for c in contracts) + sum(r["offer_details"]["qty"] for r in offers)
+        supplier = sim.suppliers["S2" if state["stock"] < demand * 2 else "S1"]
+        horizon = min(sim.scenario.days - sim.day + 1, supplier.lead_time + 1)
+        need = max(0, demand * horizon + obligations - state["stock"] -
+                   sum(s["qty"] for s in state["in_transit"]))
+        qty = min(need, int(sim.cash // supplier.unit_cost), supplier.max_order,
+                  sim.profile.max_order_without_approval)
+        if sim.day + supplier.lead_time > sim.scenario.days:
+            qty = 0
         payload["calculated"] = {
             "active_contracts": contracts,
             "estimated_retail_demand": retail,
@@ -124,6 +146,9 @@ def _day_prompt(sim: CompanySim, calls_used: int = 0) -> str:
             "notes_used_bytes": notes["memory_used_bytes"],
             "notes_limit_bytes": notes["memory_limit_bytes"],
             "max_order_without_approval": sim.profile.max_order_without_approval,
+            "suggested_plan": {"price": price, "retail_with_buffer": demand,
+                               "supplier_id": supplier.supplier_id, "order_qty": qty,
+                               "offer_event_ids": [r["event_id"] for r in offers]},
         }
     return (
         "Начался день %d из %d.\n"
