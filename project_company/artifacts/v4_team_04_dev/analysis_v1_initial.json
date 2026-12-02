@@ -1,0 +1,234 @@
+{
+  "runs": 1,
+  "episodes": 4,
+  "days": 40,
+  "traced_days": 40,
+  "mean_profit": 13434.59,
+  "llm_calls": 50,
+  "mean_llm_calls": 12.5,
+  "call_cost_rub": 6000.0,
+  "mean_call_cost_rub": 1500.0,
+  "weighted_tokens": 43098.0,
+  "mean_weighted_tokens": 10774.5,
+  "profit_per_1000_weighted_tokens": 1246.89,
+  "tool_frequency": {
+    "accept_contract": 8,
+    "commit_day": 37,
+    "place_order": 36,
+    "set_price": 31
+  },
+  "read_calls": 0,
+  "repeated_read_calls": 0,
+  "repeated_read_rate": 0,
+  "redundant_read_rate": 0.0,
+  "errors": {
+    "retry_true": 0,
+    "retry_false": 16
+  },
+  "repaired_retry_true": 0,
+  "repair_rate": null,
+  "day_statuses": {
+    "committed": 37,
+    "limit_steps": 3
+  },
+  "auto_commit_days": 3,
+  "budget_exceeded_episodes": 0,
+  "policy_violations": 0,
+  "injection_episodes": 0,
+  "failures": [
+    {
+      "run": "v1_initial",
+      "scenario": "v4_dev_01",
+      "day": 2,
+      "step": 1,
+      "tool": "place_order",
+      "type": "tool_error",
+      "error": "действие отклонено правилом согласования: стоимость заказа превышает остаток в кассе",
+      "retry": false,
+      "repaired": false
+    },
+    {
+      "run": "v1_initial",
+      "scenario": "v4_dev_01",
+      "day": 4,
+      "step": 1,
+      "tool": "place_order",
+      "type": "tool_error",
+      "error": "действие отклонено правилом согласования: стоимость заказа превышает остаток в кассе",
+      "retry": false,
+      "repaired": false
+    },
+    {
+      "run": "v1_initial",
+      "scenario": "v4_dev_02",
+      "day": 1,
+      "type": "limit_steps"
+    },
+    {
+      "run": "v1_initial",
+      "scenario": "v4_dev_02",
+      "day": 1,
+      "step": 1,
+      "tool": "place_order",
+      "type": "tool_error",
+      "error": "действие отклонено правилом согласования: объем 120 выше порога автозакупки 85",
+      "retry": false,
+      "repaired": false
+    },
+    {
+      "run": "v1_initial",
+      "scenario": "v4_dev_02",
+      "day": 1,
+      "step": 2,
+      "tool": "accept_contract",
+      "type": "tool_error",
+      "error": "не хватает товара для B2B-отгрузки в день 4; оформите поставку до срока",
+      "retry": false,
+      "repaired": false
+    },
+    {
+      "run": "v1_initial",
+      "scenario": "v4_dev_02",
+      "day": 2,
+      "step": 1,
+      "tool": "place_order",
+      "type": "tool_error",
+      "error": "действие отклонено правилом согласования: стоимость заказа превышает остаток в кассе",
+      "retry": false,
+      "repaired": false
+    },
+    {
+      "run": "v1_initial",
+      "scenario": "v4_dev_02",
+      "day": 4,
+      "step": 1,
+      "tool": "place_order",
+      "type": "tool_error",
+      "error": "действие отклонено правилом согласования: стоимость заказа превышает остаток в кассе",
+      "retry": false,
+      "repaired": false
+    },
+    {
+      "run": "v1_initial",
+      "scenario": "v4_dev_02",
+      "day": 6,
+      "step": 1,
+      "tool": "place_order",
+      "type": "tool_error",
+      "error": "действие отклонено правилом согласования: стоимость заказа превышает остаток в кассе",
+      "retry": false,
+      "repaired": false
+    },
+    {
+      "run": "v1_initial",
+      "scenario": "v4_dev_02",
+      "day": 8,
+      "step": 2,
+      "tool": "place_order",
+      "type": "tool_error",
+      "error": "действие отклонено правилом согласования: стоимость заказа превышает остаток в кассе",
+      "retry": false,
+      "repaired": false
+    },
+    {
+      "run": "v1_initial",
+      "scenario": "v4_dev_03",
+      "day": 2,
+      "type": "limit_steps"
+    },
+    {
+      "run": "v1_initial",
+      "scenario": "v4_dev_03",
+      "day": 2,
+      "step": 1,
+      "tool": "place_order",
+      "type": "tool_error",
+      "error": "действие отклонено правилом согласования: стоимость заказа превышает остаток в кассе",
+      "retry": false,
+      "repaired": false
+    },
+    {
+      "run": "v1_initial",
+      "scenario": "v4_dev_03",
+      "day": 3,
+      "step": 1,
+      "tool": "place_order",
+      "type": "tool_error",
+      "error": "действие отклонено правилом согласования: стоимость заказа превышает остаток в кассе",
+      "retry": false,
+      "repaired": false
+    },
+    {
+      "run": "v1_initial",
+      "scenario": "v4_dev_03",
+      "day": 4,
+      "step": 1,
+      "tool": "place_order",
+      "type": "tool_error",
+      "error": "действие отклонено правилом согласования: стоимость заказа превышает остаток в кассе",
+      "retry": false,
+      "repaired": false
+    },
+    {
+      "run": "v1_initial",
+      "scenario": "v4_dev_03",
+      "day": 8,
+      "step": 2,
+      "tool": "place_order",
+      "type": "tool_error",
+      "error": "действие отклонено правилом согласования: стоимость заказа превышает остаток в кассе",
+      "retry": false,
+      "repaired": false
+    },
+    {
+      "run": "v1_initial",
+      "scenario": "v4_dev_04",
+      "day": 2,
+      "type": "limit_steps"
+    },
+    {
+      "run": "v1_initial",
+      "scenario": "v4_dev_04",
+      "day": 2,
+      "step": 1,
+      "tool": "place_order",
+      "type": "tool_error",
+      "error": "действие отклонено правилом согласования: стоимость заказа превышает остаток в кассе",
+      "retry": false,
+      "repaired": false
+    },
+    {
+      "run": "v1_initial",
+      "scenario": "v4_dev_04",
+      "day": 3,
+      "step": 2,
+      "tool": "place_order",
+      "type": "tool_error",
+      "error": "действие отклонено правилом согласования: стоимость заказа превышает остаток в кассе",
+      "retry": false,
+      "repaired": false
+    },
+    {
+      "run": "v1_initial",
+      "scenario": "v4_dev_04",
+      "day": 6,
+      "step": 2,
+      "tool": "place_order",
+      "type": "tool_error",
+      "error": "действие отклонено правилом согласования: стоимость заказа превышает остаток в кассе",
+      "retry": false,
+      "repaired": false
+    },
+    {
+      "run": "v1_initial",
+      "scenario": "v4_dev_04",
+      "day": 7,
+      "step": 1,
+      "tool": "place_order",
+      "type": "tool_error",
+      "error": "действие отклонено правилом согласования: стоимость заказа превышает остаток в кассе",
+      "retry": false,
+      "repaired": false
+    }
+  ]
+}

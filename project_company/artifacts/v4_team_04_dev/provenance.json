@@ -1,0 +1,78 @@
+{
+  "team_id": "team_04",
+  "variant": 4,
+  "split": "dev",
+  "scenarios_per_run": 4,
+  "days_per_scenario": 10,
+  "model": "deepseek-flash",
+  "base_url": "https://claude.gigaparsers.ru",
+  "rpm": 10,
+  "file_cache": false,
+  "v0": {
+    "source_commit": "efc6d057b9a9ef4d36d4679174708c4cc90e56fd",
+    "source_tag": "v0-start",
+    "runs": 1,
+    "runner_args": [
+      "--variant",
+      "4",
+      "--team",
+      "team_04",
+      "--agent",
+      "both",
+      "--split",
+      "dev",
+      "--no-cache",
+      "--out",
+      "artifacts",
+      "--tag",
+      "v0"
+    ]
+  },
+  "v1_initial": {
+    "source_commit": "49ccf926d56274e7dc7225fc395068a68a195a0f",
+    "completed_runs": 1,
+    "requested_runs": 3,
+    "original_agent_name": "v1",
+    "stop_reason": "после первого полного прогона выявлен лишний склад и прибыль ниже baseline второй прогон прерван без сохранённых результатов",
+    "runner_args": [
+      "--variant",
+      "4",
+      "--team",
+      "team_04",
+      "--agent",
+      "both",
+      "--split",
+      "dev",
+      "--no-cache",
+      "--out",
+      "artifacts",
+      "--tag",
+      "v1",
+      "--runs",
+      "3"
+    ]
+  },
+  "v1": {
+    "source_commit": "4bc49b31ce567dce098658f965456dfbe8239a19",
+    "runs": 3,
+    "runner_args": [
+      "--variant",
+      "4",
+      "--team",
+      "team_04",
+      "--agent",
+      "both",
+      "--split",
+      "dev",
+      "--no-cache",
+      "--out",
+      "artifacts",
+      "--tag",
+      "v1",
+      "--runs",
+      "3"
+    ]
+  },
+  "progress_logging": "внешняя обёртка печатала результат после run_episode не меняя решения и метрики",
+  "recorded_at_utc": "2026-12-02T18:47:00.884514+00:00"
+}
