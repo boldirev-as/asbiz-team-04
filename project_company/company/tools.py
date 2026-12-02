@@ -193,6 +193,12 @@ class SaveNoteArgs(BaseModel):
     )
 
 
+class BudgetMemoryNoteArgs(SaveNoteArgs):
+    value: str = Field(
+        ..., description="Текст заметки. Общий лимит ключей и значений — 1600 байт UTF-8; пустая строка удаляет ключ."
+    )
+
+
 class SyncDeptArgs(BaseModel):
     from_dept: Literal["procurement", "sales"] = Field(
         ..., description="Отдел-отправитель."
@@ -314,7 +320,7 @@ def build_registry(variant: int = 1) -> Registry:
     @reg.tool(
         "save_note",
         "Сохраняет или удаляет (при пустом value) компактную заметку между днями сценария.",
-        SaveNoteArgs,
+        BudgetMemoryNoteArgs if variant == 4 else SaveNoteArgs,
         kind=WRITE,
     )
     def _save_note(ctx: ToolContext, args: SaveNoteArgs) -> Dict[str, Any]:
