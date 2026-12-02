@@ -47,7 +47,10 @@ def build_system_prompt(profile: CompanyProfile) -> str:
             "Вариант 4 (Ограниченная память и бюджет): каждый вызов модели платный (%.0f ₽), "
             "а память заметок ограничена %d байтами. Действуй экономно за 1–2 обращения к модели "
             "в день: вызывай нужные инструменты пачкой. Принимай выгодные B2B-заявки, если "
-            "успеваешь подвезти товар до due_day, и записывай активные обязательства коротко."
+            "успеваешь подвезти товар до due_day. Состояние, сводки и заметки уже переданы: "
+            "не запрашивай их повторно и не сохраняй в заметки то, что есть в состоянии. "
+            "Если нужны заказ и контракт, передай их вместе с commit_day в одном ответе. "
+            "Контракты отгружаются до розничных продаж в день срока."
             % (profile.call_cost_rub, profile.memory_byte_limit)
         ),
         5: (
@@ -90,9 +93,10 @@ class DayAgentOutcome:
     steps: List[TraceStep] = field(default_factory=list)
     usage: Usage = field(default_factory=Usage)
     assistant_text: str = ""
+    calls_made: int = 0
 
 
-def _day_prompt(sim: CompanySim) -> str:
+def _day_prompt(sim: CompanySim, calls_used: int = 0) -> str:
     state = sim.get_state()
     reports = sim.get_reports()
     notes = sim.read_notes()
@@ -102,6 +106,25 @@ def _day_prompt(sim: CompanySim) -> str:
         "memory_used_bytes": notes["memory_used_bytes"],
         "memory_limit_bytes": notes["memory_limit_bytes"],
     }
+    if sim.profile.variant == 4:
+        # Это оценка по базовому спросу и текущей цене, а не знание будущего спроса.
+        price_ratio = state["current_price"] / state["base_price"]
+        retail = max(1, round(state["base_demand"] * max(0.4, price_ratio) ** -sim.profile.price_elasticity))
+        contracts = [
+            {"contract_id": c["contract_id"], "qty": c["qty"],
+             "due_day": c["due_day"], "days_left": c["due_day"] - sim.day}
+            for c in state["active_contracts"]
+        ]
+        due_today = sum(c["qty"] for c in contracts if c["due_day"] <= sim.day)
+        payload["calculated"] = {
+            "active_contracts": contracts,
+            "estimated_retail_demand": retail,
+            "stock_after_today_contracts_and_retail": max(0, state["stock"] - due_today - retail),
+            "call_budget_remaining": max(0, sim.profile.llm_call_budget - calls_used),
+            "notes_used_bytes": notes["memory_used_bytes"],
+            "notes_limit_bytes": notes["memory_limit_bytes"],
+            "max_order_without_approval": sim.profile.max_order_without_approval,
+        }
     return (
         "Начался день %d из %d.\n"
         "Состояние и заметки:\n%s\n\n"
@@ -124,27 +147,39 @@ def run_day_agent(
     max_steps: int = 6,
     max_total_tokens: int = 35_000,
     max_repeats: int = 2,
+    calls_used: int = 0,
 ) -> DayAgentOutcome:
     """Выполняет цикл агента для одного дня симуляции."""
     day_num = ctx.sim.day
     messages: List[Dict[str, Any]] = [
         {"role": "system", "content": system},
-        {"role": "user", "content": _day_prompt(ctx.sim)},
+        {"role": "user", "content": _day_prompt(ctx.sim, calls_used)},
     ]
     steps: List[TraceStep] = []
     usage = Usage()
     seen: Dict[str, int] = {}
     committed = False
     last_text = ""
+    calls_made = 0
+    if ctx.sim.profile.variant == 4:
+        remaining = max(0, ctx.sim.profile.llm_call_budget - calls_used)
+        future_days = ctx.sim.scenario.days - day_num
+        # По возможности оставляем хотя бы по одному вызову на каждый следующий день.
+        available_today = max(1, remaining - future_days) if remaining else 0
+        max_steps = min(max_steps, 2, available_today)
+    schemas = registry.schemas()
+    if ctx.sim.profile.variant == 4:
+        schemas = [s for s in schemas if s["name"] not in ("get_state", "get_reports", "read_notes")]
 
     for _ in range(max_steps):
-        reply = llm.chat(messages, tools=registry.schemas(), max_tokens=700)
+        reply = llm.chat(messages, tools=schemas, max_tokens=700)
+        calls_made += 1
         usage = usage + reply.usage
         last_text = reply.text
         if not reply.tool_calls:
-            break
+            return DayAgentOutcome(day_num, "no_commit", steps, usage, last_text, calls_made)
         if usage.total_tokens > max_total_tokens:
-            return DayAgentOutcome(day_num, "limit_tokens", steps, usage, last_text)
+            return DayAgentOutcome(day_num, "limit_tokens", steps, usage, last_text, calls_made)
         messages.append(reply.as_message())
         results = []
         for call in reply.tool_calls:
@@ -152,7 +187,7 @@ def run_day_agent(
             seen[signature] = seen.get(signature, 0) + 1
             if seen[signature] > max_repeats:
                 return DayAgentOutcome(
-                    day_num, "limit_repeats", steps, usage, last_text
+                    day_num, "limit_repeats", steps, usage, last_text, calls_made
                 )
             obs = registry.call(call.name, call.input, ctx)
             steps.append(
@@ -164,12 +199,9 @@ def run_day_agent(
                 break
         messages.append({"role": "user", "content": results})
         if committed:
-            return DayAgentOutcome(day_num, "committed", steps, usage, last_text)
+            return DayAgentOutcome(day_num, "committed", steps, usage, last_text, calls_made)
 
-    if committed:
-        return DayAgentOutcome(day_num, "committed", steps, usage, last_text)
-    status = "limit_steps" if len(steps) >= max_steps else "no_commit"
-    return DayAgentOutcome(day_num, status, steps, usage, last_text)
+    return DayAgentOutcome(day_num, "limit_steps", steps, usage, last_text, calls_made)
 
 
 @dataclass
@@ -199,6 +231,7 @@ def run_episode(
     sys_prompt = system or build_system_prompt(profile)
 
     total_usage = Usage()
+    calls_made = 0
     trace: List[Dict[str, Any]] = []
     day_statuses: List[str] = []
     t0 = time.monotonic()
@@ -213,7 +246,9 @@ def run_episode(
             max_steps=max_steps_per_day,
             max_total_tokens=max_tokens_per_day,
             max_repeats=max_repeats,
+            calls_used=calls_made,
         )
+        calls_made += outcome.calls_made
         total_usage = total_usage + outcome.usage
         day_statuses.append(outcome.status)
 
