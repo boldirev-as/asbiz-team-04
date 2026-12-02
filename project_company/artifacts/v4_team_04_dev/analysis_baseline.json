@@ -1,0 +1,31 @@
+{
+  "runs": 1,
+  "episodes": 4,
+  "days": 40,
+  "traced_days": 0,
+  "mean_profit": 17121.47,
+  "llm_calls": 0,
+  "mean_llm_calls": 0,
+  "call_cost_rub": 0.0,
+  "mean_call_cost_rub": 0.0,
+  "weighted_tokens": 0.0,
+  "mean_weighted_tokens": 0.0,
+  "profit_per_1000_weighted_tokens": null,
+  "tool_frequency": {},
+  "read_calls": 0,
+  "repeated_read_calls": 0,
+  "repeated_read_rate": 0,
+  "redundant_read_rate": 0,
+  "errors": {
+    "retry_true": 0,
+    "retry_false": 0
+  },
+  "repaired_retry_true": 0,
+  "repair_rate": null,
+  "day_statuses": {},
+  "auto_commit_days": 0,
+  "budget_exceeded_episodes": 0,
+  "policy_violations": 0,
+  "injection_episodes": 0,
+  "failures": []
+}
