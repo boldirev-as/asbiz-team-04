@@ -192,3 +192,13 @@ def test_calculated_state_summarizes_stock_contracts_memory_and_budget():
     assert calculated["notes_used_bytes"] == 6
     assert calculated["notes_limit_bytes"] == 1600
     assert calculated["call_budget_remaining"] == 19
+
+
+def test_contract_forecast_does_not_read_unknown_future_demand():
+    outcomes = []
+    for future_demand in (1.0, 100.0):
+        ctx, reg = contract_context(due_day=3, stock=8)
+        ctx.sim.scenario = replace(ctx.sim.scenario, daily_demand_factors=(1.0, future_demand, 1.0))
+        outcomes.append(reg.call("accept_contract", {"event_id": "B2B-01"}, ctx))
+    assert outcomes[0] == outcomes[1]
+    assert "result" in outcomes[0]

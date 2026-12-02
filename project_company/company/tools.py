@@ -15,7 +15,7 @@ from __future__ import annotations
 import hashlib
 import json
 from copy import deepcopy
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Callable, Dict, List, Literal, Optional, Tuple, Type
 
 from pydantic import BaseModel, Field, ValidationError
@@ -255,6 +255,8 @@ def default_order_policy(tool: Tool, args: Any, ctx: ToolContext) -> Tuple[bool,
 
 def _check_contract_feasibility(sim: CompanySim, event_id: str) -> None:
     forecast = deepcopy(sim)
+    forecast.scenario = replace(sim.scenario, daily_demand_factors=(1.0,) * sim.scenario.days)
+    forecast._events_by_day = {}
     contract = forecast.accept_contract(event_id)
     if contract["repeated"]:
         return
