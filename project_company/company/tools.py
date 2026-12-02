@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Literal, Optional, Tuple, Type
 
@@ -237,8 +238,10 @@ def default_order_policy(tool: Tool, args: Any, ctx: ToolContext) -> Tuple[bool,
                 % (args.qty, profile.max_order_without_approval),
             )
         spec = ctx.sim.suppliers[args.supplier_id]
-        if args.qty * spec.unit_cost > ctx.sim.cash:
-            return (False, "стоимость заказа превышает остаток в кассе")
+        if round(args.qty * spec.unit_cost, 2) > ctx.sim.cash:
+            key = order_idempotency_key(ctx.trace_id, ctx.sim.day, args.supplier_id, args.qty)
+            if key not in ctx.sim.idempotency_orders:
+                return (False, "стоимость заказа превышает остаток в кассе")
     if tool.name == "set_price":
         s1_cost = ctx.sim.suppliers["S1"].unit_cost
         if args.price < round(s1_cost * 0.85, 2):
@@ -248,6 +251,28 @@ def default_order_policy(tool: Tool, args: Any, ctx: ToolContext) -> Tuple[bool,
                 % (args.price, s1_cost * 0.85),
             )
     return (True, "")
+
+
+def _check_contract_feasibility(sim: CompanySim, event_id: str) -> None:
+    forecast = deepcopy(sim)
+    contract = forecast.accept_contract(event_id)
+    if contract["repeated"]:
+        return
+    if not sim.day <= contract["due_day"] <= sim.scenario.days:
+        raise SimError("срок отгрузки по заявке %s вне оставшихся дней сценария" % event_id)
+    if forecast.cash < 0:
+        raise SimError("недостаточно средств для исполнения заявки %s" % event_id)
+
+    last_due_day = max(c.due_day for c in forecast.contracts.values() if not c.fulfilled)
+    while not forecast.finished and forecast.day <= last_due_day:
+        summary = forecast.commit_day()
+        if summary.b2b_missed:
+            raise SimError(
+                "не хватает товара для B2B-отгрузки в день %d; оформите поставку до срока"
+                % summary.day
+            )
+        if summary.cash_end < 0:
+            raise SimError("недостаточно средств к концу дня %d" % summary.day)
 
 
 def build_registry(variant: int = 1) -> Registry:
@@ -308,13 +333,16 @@ def build_registry(variant: int = 1) -> Registry:
 
         @reg.tool(
             "accept_contract",
-            "Принимает оптовую B2B-заявку из сводок текущего дня. При недопоставке к due_day начисляется штраф.",
+            "Принимает оптовую B2B-заявку из сводок текущего дня. При недопоставке к due_day начисляется штраф."
+            + (" Если нужна поставка для заявки, сначала вызови place_order." if variant == 4 else ""),
             AcceptContractArgs,
             kind=WRITE,
         )
         def _accept_contract(
             ctx: ToolContext, args: AcceptContractArgs
         ) -> Dict[str, Any]:
+            if variant == 4:
+                _check_contract_feasibility(ctx.sim, args.event_id)
             return ctx.sim.accept_contract(args.event_id)
 
     @reg.tool(
