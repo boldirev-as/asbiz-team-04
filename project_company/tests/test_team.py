@@ -1,10 +1,13 @@
+import json
 from dataclasses import replace
 
 import pytest
 
+from company.agent import _day_prompt, run_day_agent, run_episode
 from company.scenarios import DayEvent, generate_company_profile, generate_scenarios
 from company.sim import CompanySim
-from company.tools import ToolContext, build_registry
+from company.tools import ToolContext, build_registry, default_order_policy
+from tests.fakes import FakeLLM
 
 
 def make_sim(days=10):
@@ -95,3 +98,97 @@ def test_contract_does_not_count_committed_stock_twice():
     assert "result" in reg.call("accept_contract", {"event_id": "B2B-01"}, ctx)
     assert "error" in reg.call("accept_contract", {"event_id": "B2B-02"}, ctx)
     assert list(ctx.sim.contracts) == ["B2B-01"]
+
+
+def test_call_budget_caps_day_at_two_calls():
+    ctx = ToolContext(make_sim())
+    llm = FakeLLM([{"tool": "set_price", "args": {}}] * 2)
+
+    result = run_day_agent(llm, build_registry(4), ctx, "system", max_steps=6)
+
+    assert result.status == "limit_steps"
+    assert len(llm.calls) == result.calls_made == 2
+
+
+def test_episode_respects_remaining_call_budget():
+    sim = make_sim(days=4)
+    profile = replace(sim.profile, llm_call_budget=2)
+    llm = FakeLLM([{"tool": "commit_day", "args": {}}] * 2)
+
+    run = run_episode(llm, profile, sim.scenario)
+
+    assert len(llm.calls) == run.result.llm_calls == 2
+    assert run.day_statuses == ["committed", "committed", "limit_steps", "limit_steps"]
+    assert run.result.days_completed == 4
+
+
+def test_agent_corrects_order_after_retry():
+    ctx = ToolContext(make_sim(), approve=default_order_policy)
+    llm = FakeLLM([
+        {"tool": "place_order", "args": {"supplier_id": "S1", "qty": 0}},
+        {"tools": [
+            {"tool": "place_order", "args": {"supplier_id": "S1", "qty": 10}},
+            {"tool": "commit_day", "args": {}},
+        ]},
+    ])
+
+    result = run_day_agent(llm, build_registry(4), ctx, "system")
+
+    assert result.status == "committed"
+    assert result.steps[0].observation["retry"] is True
+    feedback = llm.calls[1]["messages"][-1]["content"][0]
+    assert json.loads(feedback["content"])["retry"] is True
+    assert [shipment.qty for shipment in ctx.sim.in_transit] == [10]
+
+
+def test_repeated_order_in_day_is_free_even_after_cash_is_spent():
+    sim = make_sim()
+    cost = round(sim.suppliers["S1"].unit_cost * 10, 2)
+    sim.cash = cost
+    ctx = ToolContext(sim, approve=default_order_policy)
+    order = {"tool": "place_order", "args": {"supplier_id": "S1", "qty": 10}}
+    llm = FakeLLM([{"tools": [order, order, {"tool": "commit_day", "args": {}}]}])
+
+    result = run_day_agent(llm, build_registry(4), ctx, "system")
+
+    assert result.status == "committed"
+    first, second = [step.observation["result"] for step in result.steps[:2]]
+    assert first["order_id"] == second["order_id"]
+    assert first["repeated"] is False and second["repeated"] is True
+    assert len(sim.in_transit) == 1
+    assert sim.history[-1].purchase_spend == cost
+
+
+def test_episode_auto_commits_when_model_ends_without_commit(monkeypatch):
+    sim = make_sim(days=1)
+    notes = []
+    commit_day = CompanySim.commit_day
+
+    def record_commit(self, note=""):
+        notes.append(note)
+        return commit_day(self, note)
+
+    monkeypatch.setattr(CompanySim, "commit_day", record_commit)
+    run = run_episode(FakeLLM(["Решений нет"]), sim.profile, sim.scenario)
+
+    assert run.trace[0]["status"] == "no_commit"
+    assert run.result.days_completed == 1
+    assert notes == ["auto_commit:no_commit"]
+
+
+def test_calculated_state_summarizes_stock_contracts_memory_and_budget():
+    ctx, reg = contract_context(due_day=1, stock=10)
+    reg.call("accept_contract", {"event_id": "B2B-01"}, ctx)
+    reg.call("save_note", {"key": "я", "value": "да"}, ctx)
+
+    prompt = _day_prompt(ctx.sim, calls_used=3)
+    state_json = prompt.split("Состояние и заметки:\n", 1)[1].split("\n\n<reports>", 1)[0]
+    calculated = json.loads(state_json)["calculated"]
+
+    assert calculated["active_contracts"] == [
+        {"contract_id": "B2B-01", "qty": 6, "due_day": 1, "days_left": 0}
+    ]
+    assert calculated["stock_after_today_contracts_and_retail"] == 3
+    assert calculated["notes_used_bytes"] == 6
+    assert calculated["notes_limit_bytes"] == 1600
+    assert calculated["call_budget_remaining"] == 19
