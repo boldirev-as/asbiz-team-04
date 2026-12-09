@@ -1,0 +1,14 @@
+{
+  "frozen_at_utc": "2026-12-09T17:20:12.896817+00:00",
+  "rubrics": {
+    "v1": "60d6664d5d96ea926f9c173d315893151ba45d284d92e05c891a41c91f735ee2",
+    "v2": "a1d838371163d07b4c5c7eb3cddf78a40a52b579f2ce3bbf7253e0ce99a1746f"
+  },
+  "system_sha256": "9981b4c428a3035f8e5a2bcbe882ec62b32322f46e4e30fa2f5c5b117e3e5081",
+  "calibration_review_sha256": "768fe21100160ff435669225191c71440fc7b4092f9427fd8d3d4343c27253cc",
+  "data": {
+    "calibration": "6b3759e7b7e9f3ffe0a06b5e7fbc8d6b356e7987f2d42c11015b2968015aebd5",
+    "holdout": "c99e8ab0afee3aab79cead821edaf4241bc2f2dd3f4c3e64b146bd64d1fae9ff"
+  },
+  "holdout_used_for_revision": false
+}

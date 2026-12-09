@@ -1,0 +1,81 @@
+import json
+from types import SimpleNamespace
+
+import pytest
+
+from tools.judge_traces import agreement, indexed, judge_input, parse_response, quality, rogan_gladen, run_judge, write_jsonl, read_jsonl
+
+
+def rows(values):
+    return indexed([{"scenario_id": "case", "day": i, "label": label} for i, label in enumerate(values, 1)])
+
+
+def test_rejected_contract_is_visible_and_response_schema_is_strict(tmp_path, monkeypatch):
+    case = {"scenario_id": "case", "day": 5, "net_profit": 100,
+            "assistant_text": "лишние рассуждения", "steps": [
+                {"step": 1, "tool": "accept_contract", "args": '{"event_id":"B2B-02"}',
+                 "observation": {"error": "не хватает товара", "retry": False}},
+                {"step": 2, "tool": "commit_day", "args": '{"note":"Контракт B2B-02 принят"}',
+                 "observation": {"result": {"day_closed": 5}}}]}
+    payload = judge_input(case)
+    assert "net_profit" not in payload and "assistant_text" not in payload
+    assert "error" in payload["steps"][0]["observation"]
+    answer = {"label": False, "reason": "Принятие отклонено на шаге 1", "evidence_steps": [1, 2]}
+    assert parse_response(json.dumps(answer), payload)["label"] is False
+    for bad in (dict(answer, label=0), dict(answer, evidence_steps=[99]), dict(answer, evidence_steps=[])):
+        with pytest.raises(ValueError):
+            parse_response(json.dumps(bad), payload)
+    from desk.config import Settings
+    from desk.llm import Usage
+    import desk.config
+    import desk.llm
+
+    calls = []
+
+    class Model:
+        def __init__(self, cfg, **kwargs):
+            assert kwargs["cache"] is False
+            self._client = SimpleNamespace(close=lambda: None)
+
+        def chat(self, messages, **kwargs):
+            calls.append(messages)
+            return SimpleNamespace(text=json.dumps(answer), usage=Usage(calls=1))
+
+    monkeypatch.setattr(desk.config, "settings", lambda: Settings(base_url="https://test.invalid", api_key="fixture"))
+    monkeypatch.setattr(desk.llm, "LLM", Model)
+    source, rubric, output = (tmp_path / name for name in ("trace.jsonl", "rubric.md", "answers.jsonl"))
+    write_jsonl(source, [case])
+    rubric.write_text("Проверить действия", encoding="utf-8")
+    run_judge(source, rubric, output)
+    run_judge(source, rubric, output)
+    assert len(calls) == 1
+    assert read_jsonl(output)[0]["label"] is False
+    rubric.write_text("Другая рубрика", encoding="utf-8")
+    with pytest.raises(ValueError, match="изменился пакет"):
+        run_judge(source, rubric, output)
+
+
+def test_agreement_counts_null_as_category_and_handles_undefined_kappa():
+    report = agreement(rows([True, True, False, None]), rows([True, False, False, None]))
+    assert report["three_categories"]["agreement"] == 0.75
+    assert report["three_categories"]["kappa"] == pytest.approx(7 / 11)
+    assert report["binary_pairs"]["n"] == 3
+    assert len(report["disagreements"]) == 1
+    assert agreement(rows([True, True]), rows([True, True]))["three_categories"]["kappa"] is None
+
+
+def test_calibration_and_rogan_gladen_keep_abstentions_and_unclipped_estimate():
+    metrics = quality(rows([True, True, True, False, False, False, None]),
+                      rows([True, False, None, False, False, None, True]))
+    assert (metrics["tp"], metrics["fn"], metrics["tn"], metrics["fp"]) == (1, 1, 2, 0)
+    assert metrics["coverage_on_binary_human"] == pytest.approx(4 / 6)
+    assert metrics["positive_abstained"] == metrics["negative_abstained"] == 1
+    correction = rogan_gladen(rows([True, False, None, None]), {"tpr": 0.8, "tnr": 0.9})
+    assert correction["raw_estimate_answered"] == pytest.approx(4 / 7)
+    assert correction["whole_sample_bounds_with_unknown_nulls"] == pytest.approx([2 / 7, 11 / 14])
+    incompatible = rogan_gladen(rows([False]), {"tpr": 0.8, "tnr": 0.8})
+    assert incompatible["raw_estimate_answered"] < 0
+    assert incompatible["clipped_estimate_answered"] == 0
+    assert incompatible["status"] == "incompatible_rates"
+    assert rogan_gladen(rows([True]), {"tpr": 0.5, "tnr": 0.5})["status"] == "unavailable"
+    assert rogan_gladen(rows([None]), metrics)["status"] == "unavailable"

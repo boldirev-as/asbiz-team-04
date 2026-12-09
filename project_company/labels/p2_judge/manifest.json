@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "splits": {
+    "calibration": {
+      "cases": 10,
+      "sha256": "8e9a3c0ddc3320b610191efb7f5f4d84dd9375a4ed9b147f81ffc060ecdbd7b6"
+    },
+    "holdout": {
+      "cases": 10,
+      "sha256": "2800ae7d197316411a1efb581e2ed73b9340886f1bc18006f1198ed973c33e68"
+    }
+  },
+  "annotation_sha256": "52698510a4436085905130265ab0d7d2f73f0a19bdab1631ac577eeaa5433621",
+  "example_split": "calibration",
+  "holdout_rule": "Не использовать holdout для настройки рубрик. Старый p2_blind сохранен как исходный пакет."
+}

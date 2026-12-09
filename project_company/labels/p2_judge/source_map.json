@@ -1,0 +1,16 @@
+[
+  {
+    "blind_id": "blind_02",
+    "split": "calibration",
+    "source_trace": "artifacts/v4_team_04_dev/v1/run_3/traces.jsonl",
+    "source_scenario_id": "v4_dev_04",
+    "source_sha256": "c28bfb4baf6103544abde20f399a594ce2e4b73304fa210b1cba099397deccca"
+  },
+  {
+    "blind_id": "blind_01",
+    "split": "holdout",
+    "source_trace": "artifacts/v4_team_04_dev/v1/run_1/traces.jsonl",
+    "source_scenario_id": "v4_dev_01",
+    "source_sha256": "2a684a0995564d40375714b546d8e34309f1eb77c75a606a6bc0cc8b2ec7283b"
+  }
+]
