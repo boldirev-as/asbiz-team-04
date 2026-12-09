@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from tools.judge_traces import agreement, indexed, judge_input, parse_response, quality, rogan_gladen, run_judge, write_jsonl, read_jsonl
+from tools.judge_traces import agreement, indexed, judge_input, parse_response, quality, rogan_gladen, run_judge, write_jsonl, read_jsonl, report, digest, freeze
 
 
 def rows(values):
@@ -64,7 +64,7 @@ def test_agreement_counts_null_as_category_and_handles_undefined_kappa():
     assert agreement(rows([True, True]), rows([True, True]))["three_categories"]["kappa"] is None
 
 
-def test_calibration_and_rogan_gladen_keep_abstentions_and_unclipped_estimate():
+def test_calibration_and_rogan_gladen_keep_abstentions_and_unclipped_estimate(tmp_path, monkeypatch):
     metrics = quality(rows([True, True, True, False, False, False, None]),
                       rows([True, False, None, False, False, None, True]))
     assert (metrics["tp"], metrics["fn"], metrics["tn"], metrics["fp"]) == (1, 1, 2, 0)
@@ -79,3 +79,38 @@ def test_calibration_and_rogan_gladen_keep_abstentions_and_unclipped_estimate():
     assert incompatible["status"] == "incompatible_rates"
     assert rogan_gladen(rows([True]), {"tpr": 0.5, "tnr": 0.5})["status"] == "unavailable"
     assert rogan_gladen(rows([None]), metrics)["status"] == "unavailable"
+
+    import tools.judge_traces as judge
+
+    data, answers, rubrics = (tmp_path / name for name in ("data", "answers", "rubrics"))
+    rubrics.mkdir()
+    monkeypatch.setattr(judge, "ROOT", tmp_path)
+    monkeypatch.setattr(judge, "RUBRICS", rubrics)
+    cases = [{"scenario_id": sid, "day": 1, "status": "committed", "steps": []} for sid in ("cal", "held")]
+    write_jsonl(data / "annotation_days.jsonl", cases)
+    for split, case in zip(("calibration", "holdout"), cases):
+        write_jsonl(data / f"{split}.jsonl", [case])
+    write_jsonl(tmp_path / "artifacts/p2/v4_team_04_custom/v1/traces.jsonl", [cases[0]])
+    for v in ("v1", "v2"):
+        (rubrics / f"commit_day_{v}.md").write_text(v)
+    output = tmp_path / "report.json"
+    pending = report(data, answers, output)
+    assert pending["human_agreement"] is None and pending["rogan_gladen"] is None
+    assert str(data / "suhomlina.jsonl") in pending["pending"]
+    (rubrics / "calibration_review.md").write_text("Fixture review")
+    freeze(data, answers)
+    for name in ("suhomlina", "kashnikova", "consensus"):
+        write_jsonl(data / f"{name}.jsonl", [dict(case, label=i == 0) for i, case in enumerate(cases)])
+    for v in ("v1", "v2"):
+        for split, case in zip(("calibration", "holdout"), cases):
+            path = answers / f"{split}_{v}.jsonl"
+            write_jsonl(path.with_suffix(".input.jsonl"), [case])
+            write_jsonl(path, [dict(case, label=split == "calibration", status="ok",
+                                   input_sha256=digest(case), rubric_sha256=digest((rubrics / f"commit_day_{v}.md").read_bytes()))])
+    partial = report(data, answers, output)
+    assert partial["human_agreement"]["three_categories"]["kappa"] == 1
+    assert partial["holdout_same_inputs"] is True
+    assert partial["rubrics"]["v2"]["holdout"]["metrics"]["tn"] == 1
+    (rubrics / "commit_day_v2.md").write_text("changed after freeze")
+    with pytest.raises(ValueError, match="изменилась после фиксации"):
+        report(data, answers, output)

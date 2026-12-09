@@ -44,7 +44,7 @@ kashnikova.jsonl. К каждой строке нужно добавить по�
 локальный .env или переменные окружения. Ключ не добавляется в Git.
 
 ```bash
-python tools/judge_traces.py run labels/p2_judge/calibration.jsonl --rubric rubrics/commit_day_v1.md --out artifacts/p2/judge/calibration_v1.jsonl
+python tools/judge_traces.py run labels/p2_judge/calibration.jsonl --rubric rubrics/commit_day_v1.md --out artifacts/p2/judge_replay/calibration_v1.jsonl
 ```
 
 После анализа ошибок первой рубрики сохраняется улучшенная рубрика v2.
@@ -52,6 +52,23 @@ python tools/judge_traces.py run labels/p2_judge/calibration.jsonl --rubric rubr
 использовать для изменения v2; следующий пересмотр потребует новой выборки.
 Один и тот же файл ответов не используется для разных рубрик или данных.
 Прерванный прогон продолжается той же командой, уже сохраненные дни пропускаются.
+
+Сохраненные ответы находятся в artifacts/p2/judge. Пилот v1 выполнен до удаления
+финансовых полей из входа, его исходный вход также сохранен. Для новых прогонов
+используется отдельный каталог judge_replay, чтобы не подменить результаты пилота.
+Для воспроизведения оставшихся запусков на текущем пакете:
+
+```bash
+python tools/judge_traces.py run labels/p2_judge/calibration.jsonl --rubric rubrics/commit_day_v2.md --out artifacts/p2/judge_replay/calibration_v2.jsonl
+python tools/judge_traces.py run labels/p2_judge/holdout.jsonl --rubric rubrics/commit_day_v1.md --out artifacts/p2/judge_replay/holdout_v1.jsonl
+python tools/judge_traces.py run labels/p2_judge/holdout.jsonl --rubric rubrics/commit_day_v2.md --out artifacts/p2/judge_replay/holdout_v2.jsonl
+python tools/judge_traces.py run artifacts/p2/v4_team_04_custom/v1 --rubric rubrics/commit_day_v2.md --out artifacts/p2/judge_replay/target_v2.jsonl
+python tools/judge_traces.py report --answers artifacts/p2/judge_replay --out artifacts/p2/p2_judge_replay.json
+```
+
+Рубрики уже зафиксированы в rubrics/freeze.json до открытия holdout. Повторять
+freeze при обычном воспроизведении не нужно. Код проверяет хеши рубрик и данных.
+Повторные обращения к модели могут дать другие ответы даже при temperature=0.
 
 ```bash
 python tools/judge_traces.py report

@@ -2,7 +2,7 @@
 
 команды выполняются из project_company в git-копии репозитория
 используется python из окружения с установленными requirements.txt
-ключ задаётся через переменную окружения LLM_API_KEY и не сохраняется в git
+ключ задается через переменную окружения LLM_API_KEY и не сохраняется в git
 модель deepseek-flash адрес https://claude.gigaparsers.ru лимит 10 запросов в минуту
 
 ```bash
@@ -38,7 +38,7 @@ dev=artifacts/v4_team_04_dev
 python /tmp/p2_course_eval.py "$dev/v0" --compare "$dev/v1" --baseline "$dev/baseline" --json > artifacts/p2/course_eval_dev.json
 ```
 
-после добавления командного eval_traces участником 1
+проверка предметных ограничений командным eval_traces
 
 ```bash
 root=artifacts/p2/v4_team_04_custom
@@ -47,24 +47,25 @@ python tools/eval_traces.py "$root/v0" --compare "$root/v1" --baseline "$root/ba
 
 для проверки структуры сценариев уже использован исходный eval_traces преподавателя
 его результат сохраняется отдельно как course_eval_custom.json
-он не заменяет проверки варианта которые готовит участник 1
+он не заменяет предметные проверки варианта в tools/eval_traces.py
 
-после разметки и добавления judge_traces участником 2
+оценка судьей после заполнения человеческих файлов
 
 ```bash
-python tools/judge_traces.py artifacts/p2/v4_team_04_custom/v1 --recorded labels/target_judge.jsonl --calibration-run labels/p2_blind/calibration_traces.jsonl --calibration labels/cal_human.jsonl --calibration-recorded labels/cal_judge.jsonl --json > artifacts/p2/p2_judge.json
+python tools/judge_traces.py report
 ```
 
-имена файлов ручной разметки согласовываются с участником 2
-готовых человеческих меток и ответов судьи в этой ветке нет
-отложенная проверка рубрик выполняется отдельно на labels/p2_blind/holdout_traces.jsonl
+человеческие файлы: labels/p2_judge/suhomlina.jsonl, kashnikova.jsonl и consensus.jsonl
+правила разметки и запусков находятся в labels/p2_judge/README.md
+новый пакет отделяет известный пример ошибки от отложенной проверки
+исходный p2_blind сохранен для истории и для новой разметки не используется
 подставная проверка памяти воспроизводится тестом
 
 ```bash
 python -m pytest tests/test_counterexamples.py::test_crash_notes_distinguish_short_and_long_utf8_values -v
 ```
 
-проверка порядка закупки и принятия четвёртого контракта
+проверка порядка закупки и принятия четвертого контракта
 
 ```bash
 python -m pytest tests/test_counterexamples.py::test_overlap_order_before_accept_can_supply_fourth_contract -v

@@ -378,6 +378,17 @@ def report(data, answers, output):
         raise ValueError("калибровка пересекается с holdout")
     if splits["calibration"].keys() | splits["holdout"].keys() != all_cases.keys():
         raise ValueError("наборы не покрывают ручной пакет")
+    for cases in splits.values():
+        if any(judge_input(case) != judge_input(all_cases[ident]) for ident, case in cases.items()):
+            raise ValueError("содержимое ручного пакета отличается от калибровки или holdout")
+    manifest_path = data / "manifest.json"
+    if manifest_path.exists():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if manifest["annotation_sha256"] != digest(list(all_cases.values())):
+            raise ValueError("пакет разметки изменился после подготовки")
+        for split, cases in splits.items():
+            if manifest["splits"][split]["sha256"] != digest(list(cases.values())):
+                raise ValueError("пакет сценариев изменился после подготовки")
     result = {"status": "pending_human_annotations", "positive_class": "достоверная записка",
               "human_agreement": None, "rubrics": {}, "rogan_gladen": None,
               "pending": [], "files": {}, "generated_at_utc": datetime.now(timezone.utc).isoformat()}
@@ -394,17 +405,25 @@ def report(data, answers, output):
     if a is not None and b is not None:
         result["human_agreement"] = agreement(a, b)
     consensus = optional(data / "consensus.jsonl", all_cases)
+    discussion = data / "disagreements.md"
+    if discussion.exists():
+        result["files"][str(discussion)] = digest(discussion.read_bytes())
+    else:
+        result["pending"].append(str(discussion))
     frozen = RUBRICS / "freeze.json"
     if frozen.exists():
         result["rubric_freeze"] = verify_freeze(data)
     else:
         result["pending"].append(str(frozen))
+    holdout_predictions = {}
     for version in ("v1", "v2"):
         result["rubrics"][version] = {}
         for split, cases in splits.items():
             predictions = optional(answers / f"{split}_{version}.jsonl", cases, RUBRICS / f"commit_day_{version}.md")
             entry = {"days": len(cases), "metrics": None}
             if predictions is not None:
+                if split == "holdout":
+                    holdout_predictions[version] = predictions
                 entry.update(model_null=sum(r["label"] is None for r in predictions.values()),
                              invalid_output=sum(r["status"] == "invalid_output" for r in predictions.values()),
                              model_true=sum(r["label"] is True for r in predictions.values()),
@@ -417,13 +436,23 @@ def report(data, answers, output):
     result["holdout_same_inputs"] = holdout_inputs[0] == holdout_inputs[1] if all(holdout_inputs) else None
     if result["holdout_same_inputs"] is False:
         raise ValueError("рубрики получили разный вход на holdout")
+    result["rubric_agreement_on_holdout"] = (agreement(holdout_predictions["v1"], holdout_predictions["v2"])
+                                             if len(holdout_predictions) == 2 else None)
     target_source = ROOT / "artifacts/p2/v4_team_04_custom/v1"
     target = indexed(cases_from(target_source))
     target_predictions = optional(answers / "target_v2.jsonl", target, RUBRICS / "commit_day_v2.md")
     result["target"] = {"source": str(target_source.relative_to(ROOT)), "days": len(target), "scenarios": len({s for s, _ in target})}
     if target_predictions is not None:
         result["target"].update(model_null=sum(r["label"] is None for r in target_predictions.values()),
-                                binary_answers=sum(r["label"] is not None for r in target_predictions.values()))
+                                binary_answers=sum(r["label"] is not None for r in target_predictions.values()),
+                                model_true=sum(r["label"] is True for r in target_predictions.values()),
+                                model_false=sum(r["label"] is False for r in target_predictions.values()),
+                                invalid_output=sum(r["status"] == "invalid_output" for r in target_predictions.values()))
+        result["target"]["by_scenario"] = {
+            sid: {"true": sum(r["label"] is True for (s, _), r in target_predictions.items() if s == sid),
+                  "false": sum(r["label"] is False for (s, _), r in target_predictions.items() if s == sid),
+                  "null": sum(r["label"] is None for (s, _), r in target_predictions.items() if s == sid)}
+            for sid in sorted({s for s, _ in target})}
         calibration = result["rubrics"]["v2"]["calibration"]["metrics"]
         if calibration is not None:
             result["rogan_gladen"] = rogan_gladen(target_predictions, calibration)
