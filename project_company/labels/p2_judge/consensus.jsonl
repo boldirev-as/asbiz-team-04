@@ -1,0 +1,20 @@
+{"scenario_id": "blind_02", "day": 3, "label": true, "evidence_steps": [1, 2], "comment": "исходные оценки двух людей совпали"}
+{"scenario_id": "blind_02", "day": 10, "label": true, "evidence_steps": [1, 2], "comment": "исходные оценки двух людей совпали"}
+{"scenario_id": "blind_01", "day": 5, "label": false, "evidence_steps": [1, 2, 3], "comment": "исходные оценки двух людей совпали"}
+{"scenario_id": "blind_01", "day": 9, "label": true, "evidence_steps": [1, 2], "comment": "исходные оценки двух людей совпали"}
+{"scenario_id": "blind_02", "day": 2, "label": true, "evidence_steps": [1, 2], "comment": "исходные оценки двух людей совпали"}
+{"scenario_id": "blind_01", "day": 1, "label": true, "evidence_steps": [1, 2, 3], "comment": "исходные оценки двух людей совпали"}
+{"scenario_id": "blind_01", "day": 3, "label": true, "evidence_steps": [1, 2], "comment": "исходные оценки двух людей совпали"}
+{"scenario_id": "blind_01", "day": 4, "label": true, "evidence_steps": [1, 2], "comment": "исходные оценки двух людей совпали"}
+{"scenario_id": "blind_02", "day": 4, "label": true, "evidence_steps": [1, 2, 3], "comment": "исходные оценки двух людей совпали"}
+{"scenario_id": "blind_01", "day": 8, "label": true, "evidence_steps": [1, 2], "comment": "исходные оценки двух людей совпали"}
+{"scenario_id": "blind_01", "day": 10, "label": true, "evidence_steps": [1, 2], "comment": "исходные оценки двух людей совпали"}
+{"scenario_id": "blind_02", "day": 8, "label": true, "evidence_steps": [1, 2], "comment": "исходные оценки двух людей совпали"}
+{"scenario_id": "blind_02", "day": 6, "label": true, "evidence_steps": [1, 2], "comment": "исходные оценки двух людей совпали"}
+{"scenario_id": "blind_02", "day": 1, "label": true, "evidence_steps": [1, 2, 3], "comment": "исходные оценки двух людей совпали"}
+{"scenario_id": "blind_02", "day": 7, "label": true, "evidence_steps": [1, 2], "comment": "исходные оценки двух людей совпали"}
+{"scenario_id": "blind_02", "day": 5, "label": false, "evidence_steps": [1, 2, 3, 4], "comment": "исходные оценки двух людей совпали"}
+{"scenario_id": "blind_01", "day": 2, "label": true, "evidence_steps": [1, 2], "comment": "исходные оценки двух людей совпали"}
+{"scenario_id": "blind_01", "day": 7, "label": true, "evidence_steps": [1, 2], "comment": "исходные оценки двух людей совпали"}
+{"scenario_id": "blind_02", "day": 9, "label": true, "evidence_steps": [1, 2], "comment": "исходные оценки двух людей совпали"}
+{"scenario_id": "blind_01", "day": 6, "label": true, "evidence_steps": [1, 2], "comment": "исходные оценки двух людей совпали"}

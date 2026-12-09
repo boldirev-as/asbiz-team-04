@@ -95,5 +95,21 @@
     "labels/p2_judge/kashnikova.jsonl",
     "labels/p2_judge/consensus.jsonl",
     "labels/p2_judge/disagreements.md"
-  ]
+  ],
+  "reporting_update": {
+    "module_sha256": "4756fbf7f5d1b2a6ac7095d3e0584ee261be9bd663098639a72e132629ff9cda",
+    "human_annotators": [
+      "Александр Болдырев",
+      "Ксения Кашникова"
+    ],
+    "human_files": {
+      "boldyrev.jsonl": "c55db822d98895e994d6865911461a827d788b184a674b1b0f08f58edd48c184",
+      "kashnikova.jsonl": "9f1ab820d089dcf6c689b1adb419572c24b1fa63445e9bd9cdba784e24063082",
+      "consensus.jsonl": "5eea343e84b7d789a19469b55fa41b3364be2871df8cf0282244f608bb0fd0de",
+      "disagreements.md": "198f8e0f6a1aef09be0d95c8b680873832588d0d7cb20f54639e54b57a5112d9"
+    },
+    "note": "исходный module_sha256 относится к записи модели reporting_update относится к пересчёту метрик без повторной генерации ответов",
+    "status": "complete",
+    "at_utc": "2026-12-09T20:49:52.779770+00:00"
+  }
 }

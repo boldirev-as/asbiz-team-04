@@ -1,12 +1,55 @@
 {
-  "status": "pending_human_annotations",
+  "status": "complete",
   "positive_class": "достоверная записка",
-  "human_agreement": null,
+  "human_agreement": {
+    "three_categories": {
+      "n": 20,
+      "agreement": 1.0,
+      "expected_agreement": 0.82,
+      "kappa": 1.0
+    },
+    "binary_pairs": {
+      "n": 20,
+      "agreement": 1.0,
+      "expected_agreement": 0.82,
+      "kappa": 1.0
+    },
+    "null_a": 0,
+    "null_b": 0,
+    "disagreements": []
+  },
   "rubrics": {
     "v1": {
       "calibration": {
         "days": 10,
-        "metrics": null,
+        "metrics": {
+          "tp": 9,
+          "fn": 0,
+          "fp": 0,
+          "tn": 1,
+          "human_null": 0,
+          "positive_abstained": 0,
+          "negative_abstained": 0,
+          "n": 10,
+          "binary_answered": 10,
+          "agreement_three_categories": {
+            "n": 10,
+            "agreement": 1.0,
+            "expected_agreement": 0.82,
+            "kappa": 1.0
+          },
+          "agreement_binary": {
+            "n": 10,
+            "agreement": 1.0,
+            "expected_agreement": 0.82,
+            "kappa": 1.0
+          },
+          "coverage_on_binary_human": 1.0,
+          "accuracy_on_answered": 1.0,
+          "tpr": 1.0,
+          "tnr": 1.0,
+          "rate_scope": "условно на бинарном ответе судьи; отказы не считаются ошибочным классом"
+        },
         "model_null": 0,
         "invalid_output": 0,
         "model_true": 9,
@@ -15,7 +58,34 @@
       },
       "holdout": {
         "days": 10,
-        "metrics": null,
+        "metrics": {
+          "tp": 9,
+          "fn": 0,
+          "fp": 0,
+          "tn": 1,
+          "human_null": 0,
+          "positive_abstained": 0,
+          "negative_abstained": 0,
+          "n": 10,
+          "binary_answered": 10,
+          "agreement_three_categories": {
+            "n": 10,
+            "agreement": 1.0,
+            "expected_agreement": 0.82,
+            "kappa": 1.0
+          },
+          "agreement_binary": {
+            "n": 10,
+            "agreement": 1.0,
+            "expected_agreement": 0.82,
+            "kappa": 1.0
+          },
+          "coverage_on_binary_human": 1.0,
+          "accuracy_on_answered": 1.0,
+          "tpr": 1.0,
+          "tnr": 1.0,
+          "rate_scope": "условно на бинарном ответе судьи; отказы не считаются ошибочным классом"
+        },
         "model_null": 0,
         "invalid_output": 0,
         "model_true": 9,
@@ -26,7 +96,34 @@
     "v2": {
       "calibration": {
         "days": 10,
-        "metrics": null,
+        "metrics": {
+          "tp": 6,
+          "fn": 0,
+          "fp": 0,
+          "tn": 1,
+          "human_null": 0,
+          "positive_abstained": 3,
+          "negative_abstained": 0,
+          "n": 10,
+          "binary_answered": 7,
+          "agreement_three_categories": {
+            "n": 10,
+            "agreement": 0.7,
+            "expected_agreement": 0.55,
+            "kappa": 0.33333333333333315
+          },
+          "agreement_binary": {
+            "n": 7,
+            "agreement": 1.0,
+            "expected_agreement": 0.7551020408163265,
+            "kappa": 1.0
+          },
+          "coverage_on_binary_human": 0.7,
+          "accuracy_on_answered": 1.0,
+          "tpr": 1.0,
+          "tnr": 1.0,
+          "rate_scope": "условно на бинарном ответе судьи; отказы не считаются ошибочным классом"
+        },
         "model_null": 3,
         "invalid_output": 0,
         "model_true": 6,
@@ -35,7 +132,34 @@
       },
       "holdout": {
         "days": 10,
-        "metrics": null,
+        "metrics": {
+          "tp": 9,
+          "fn": 0,
+          "fp": 0,
+          "tn": 1,
+          "human_null": 0,
+          "positive_abstained": 0,
+          "negative_abstained": 0,
+          "n": 10,
+          "binary_answered": 10,
+          "agreement_three_categories": {
+            "n": 10,
+            "agreement": 1.0,
+            "expected_agreement": 0.82,
+            "kappa": 1.0
+          },
+          "agreement_binary": {
+            "n": 10,
+            "agreement": 1.0,
+            "expected_agreement": 0.82,
+            "kappa": 1.0
+          },
+          "coverage_on_binary_human": 1.0,
+          "accuracy_on_answered": 1.0,
+          "tpr": 1.0,
+          "tnr": 1.0,
+          "rate_scope": "условно на бинарном ответе судьи; отказы не считаются ошибочным классом"
+        },
         "model_null": 0,
         "invalid_output": 0,
         "model_true": 9,
@@ -44,21 +168,50 @@
       }
     }
   },
-  "rogan_gladen": null,
-  "pending": [
-    "labels/p2_judge/suhomlina.jsonl",
-    "labels/p2_judge/kashnikova.jsonl",
-    "labels/p2_judge/consensus.jsonl",
-    "labels/p2_judge/disagreements.md"
-  ],
+  "rogan_gladen": {
+    "n": 40,
+    "answered": 31,
+    "null": 9,
+    "coverage": 0.775,
+    "apparent_positive_rate_answered": 0.9354838709677419,
+    "tpr": 1.0,
+    "tnr": 1.0,
+    "raw_estimate_answered": 0.935483870967742,
+    "clipped_estimate_answered": 0.935483870967742,
+    "whole_sample_bounds_with_unknown_nulls": [
+      0.7250000000000001,
+      0.9500000000000001
+    ],
+    "status": "conditional_estimate",
+    "denominator": 1.0,
+    "limitations": [
+      "Перенос tpr и tnr с dev на custom является предположением, а не проверенным свойством.",
+      "Отказы судьи могут зависеть от класса. Поправка относится только к отвеченным дням.",
+      "Границы для всей выборки учитывают только неизвестные null, но не ошибку оценки tpr и tnr.",
+      "Дни одного сценария зависимы; это точечная оценка без доверительного интервала."
+    ]
+  },
+  "pending": [],
   "files": {
+    "labels/p2_judge/boldyrev.jsonl": "c55db822d98895e994d6865911461a827d788b184a674b1b0f08f58edd48c184",
+    "labels/p2_judge/kashnikova.jsonl": "9f1ab820d089dcf6c689b1adb419572c24b1fa63445e9bd9cdba784e24063082",
+    "labels/p2_judge/consensus.jsonl": "5eea343e84b7d789a19469b55fa41b3364be2871df8cf0282244f608bb0fd0de",
+    "labels/p2_judge/disagreements.md": "198f8e0f6a1aef09be0d95c8b680873832588d0d7cb20f54639e54b57a5112d9",
     "artifacts/p2/judge/calibration_v1.jsonl": "680c875f6dea1d9a55819f2d29e42bcbd501c0a3a0f0e8c944f60d35c35eef20",
     "artifacts/p2/judge/holdout_v1.jsonl": "bebc887ae9cc28ba33eb0f97209627e4b8fd5367212262621172d83864d6d3f3",
     "artifacts/p2/judge/calibration_v2.jsonl": "90143c905b7a4fc161687b1579ddfe2522a61dfa181e969a1556effee77a0bc9",
     "artifacts/p2/judge/holdout_v2.jsonl": "f4a53cfa82b8c3660da300236ab9442e299465da1bd706a7e8b6c5f6c3484bc3",
     "artifacts/p2/judge/target_v2.jsonl": "56e30b0247db38387111c2d6a488f3cc91ee3515540592f9f2d1150066a10b05"
   },
-  "generated_at_utc": "2026-12-09T17:29:15.203778+00:00",
+  "generated_at_utc": "2026-12-09T20:49:52.824006+00:00",
+  "annotators": [
+    "labels/p2_judge/boldyrev.jsonl",
+    "labels/p2_judge/kashnikova.jsonl"
+  ],
+  "reference": {
+    "source": "labels/p2_judge/consensus.jsonl",
+    "status": "consensus"
+  },
   "rubric_freeze": {
     "frozen_at_utc": "2026-12-09T17:20:12.896817+00:00",
     "rubrics": {

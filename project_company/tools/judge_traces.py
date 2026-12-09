@@ -403,7 +403,7 @@ def report(data, answers, output, reference=None, annotator_a=None, annotator_b=
         result["files"][str(path)] = digest(path.read_bytes())
         return recorded(path, expected, rubric) if rubric else labels_from(path, expected)
 
-    path_a = Path(annotator_a) if annotator_a is not None else data / "suhomlina.jsonl"
+    path_a = Path(annotator_a) if annotator_a is not None else data / "boldyrev.jsonl"
     path_b = Path(annotator_b) if annotator_b is not None else data / "kashnikova.jsonl"
     if path_a.resolve() == path_b.resolve():
         raise ValueError("для независимого согласия нужны файлы двух разных людей")

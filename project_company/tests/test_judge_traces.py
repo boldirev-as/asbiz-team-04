@@ -98,10 +98,10 @@ def test_calibration_and_rogan_gladen_keep_abstentions_and_unclipped_estimate(tm
     output = tmp_path / "report.json"
     pending = report(data, answers, output)
     assert pending["human_agreement"] is None and pending["rogan_gladen"] is None
-    assert str(data / "suhomlina.jsonl") in pending["pending"]
+    assert str(data / "boldyrev.jsonl") in pending["pending"]
     (rubrics / "calibration_review.md").write_text("Fixture review")
     freeze(data, answers)
-    for name in ("suhomlina", "kashnikova", "consensus"):
+    for name in ("boldyrev", "kashnikova", "consensus"):
         write_jsonl(data / f"{name}.jsonl", [dict(case, label=i == 0) for i, case in enumerate(cases)])
     for v in ("v1", "v2"):
         for split, case in zip(("calibration", "holdout"), cases):
