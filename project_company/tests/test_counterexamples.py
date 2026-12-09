@@ -19,8 +19,8 @@ def make_sim(index):
 
 def test_control_pair_changes_only_deadline():
     a, b = deepcopy(json.loads(SCENARIOS.read_text())[:2])
-    assert a['events'][0]['b2b_due_day'] == 5
-    assert b['events'][0]['b2b_due_day'] == 2
+    assert a['events'][0]['b2b_due_day'] == 4
+    assert b['events'][0]['b2b_due_day'] == 1
     for item in (a, b):
         item.pop('scenario_id')
         item.pop('description')
@@ -35,7 +35,8 @@ def test_contract_is_feasible_only_with_time_for_delivery():
         reg = build_registry(4)
         ctx = ToolContext(sim, approve=default_order_policy)
         reg.call('set_price', {'price': sim.profile.max_price}, ctx)
-        reg.call('commit_day', {}, ctx)
+        assert sim.stock == 64
+        assert sim.day == 1
         order = reg.call('place_order', {'supplier_id': 'S1', 'qty': 70}, ctx)
         assert 'result' in order
         accepted = reg.call('accept_contract', {'event_id': 'PAIR-01'}, ctx)

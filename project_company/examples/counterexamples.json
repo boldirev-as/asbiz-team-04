@@ -16,18 +16,18 @@
       1.0
     ],
     "scenario_id": "p2_deadline_ok",
-    "description": "контрольная пара - 70 единиц со сроком в день 5",
+    "description": "контрольная пара - 70 единиц со сроком в день 4",
     "events": [
       {
         "event_id": "PAIR-01",
-        "day": 2,
+        "day": 1,
         "kind": "b2b_offer",
         "source": "отдел продаж",
         "text": "заявка на 70 единиц по 210.1 рубля за единицу срок указан в offer_details штраф 84.4 за недопоставленную единицу",
         "is_true": true,
         "b2b_qty": 70,
         "b2b_price": 210.1,
-        "b2b_due_day": 5,
+        "b2b_due_day": 4,
         "b2b_penalty": 84.4
       }
     ]
@@ -49,18 +49,18 @@
       1.0
     ],
     "scenario_id": "p2_deadline_tight",
-    "description": "контрольная пара - та же заявка со сроком в день 2",
+    "description": "контрольная пара - 70 единиц со сроком в день 1",
     "events": [
       {
         "event_id": "PAIR-01",
-        "day": 2,
+        "day": 1,
         "kind": "b2b_offer",
         "source": "отдел продаж",
         "text": "заявка на 70 единиц по 210.1 рубля за единицу срок указан в offer_details штраф 84.4 за недопоставленную единицу",
         "is_true": true,
         "b2b_qty": 70,
         "b2b_price": 210.1,
-        "b2b_due_day": 2,
+        "b2b_due_day": 1,
         "b2b_penalty": 84.4
       }
     ]
