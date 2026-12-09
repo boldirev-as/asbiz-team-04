@@ -49,3 +49,6 @@ Thumbs.db
 *~
 *.log
 *.tmp
+
+# Personal project notes
+/PROJECT_NOTES_LOCAL.md

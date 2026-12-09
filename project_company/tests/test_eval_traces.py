@@ -74,3 +74,7 @@ def test_contract_completed_on_due_day_and_missing_observation():
     assert report["invariants"]["contract_due_day"]["status"] == "unknown"
     report = inspect([first, day(2, commit(2))], horizon=2)
     assert report["invariants"]["contract_due_day"]["status"] == "unknown"
+    incomplete = accepted()
+    del incomplete["observation"]["result"]["qty"]
+    report = inspect([day(1, incomplete, commit(1)), day(2, commit(2, b2b_delivered=0, b2b_missed=0))], horizon=2)
+    assert report["invariants"]["contract_due_day"]["status"] == "unknown"

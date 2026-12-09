@@ -223,6 +223,8 @@ def inspect_variant4(days, horizon, episode):
             status, detail = "unknown", f"на день {due} нет наблюдения b2b_missed"
         elif missed > 0 or (nonnegative_int(delivered) and delivered < due_quantities[due]):
             status, detail = "violation", f"день {due}, отгружено {delivered}, недопоставка за день {missed}"
+        elif not nonnegative_int(contract.get("qty")) or not nonnegative_int(delivered):
+            status, detail = "unknown", "нет количества в контракте или объема отгрузки"
         else:
             status, detail = "passed", ""
         record("contract_due_day", status, f"{label}: {detail}", day, step)
