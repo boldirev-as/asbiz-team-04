@@ -74,3 +74,22 @@ def test_last_day_supply_window():
     late = sim.place_order('S1', 11)
     assert on_time['eta_day'] == sim.scenario.days
     assert late['eta_day'] == sim.scenario.days + 1
+
+
+def test_overlap_order_before_accept_can_supply_fourth_contract():
+    sim = make_sim(2)
+    reg = build_registry(4)
+    ctx = ToolContext(sim, trace_id='replay', approve=default_order_policy)
+    path = SCENARIOS.parents[1] / 'artifacts/p2/v4_team_04_custom/v1/traces.jsonl'
+    trace = next(json.loads(line) for line in path.read_text().splitlines()
+                 if json.loads(line)['scenario_id'] == sim.scenario.scenario_id)
+    for day in trace['days'][:3]:
+        for step in day['steps']:
+            reg.call(step['tool'], json.loads(step['args']), ctx)
+    assert sim.history[-1].ending_stock == trace['days'][2]['ending_stock']
+    assert 'error' in trace['days'][3]['steps'][0]['observation']
+    order = reg.call('place_order', {'supplier_id': 'S1', 'qty': 50}, ctx)
+    accepted = reg.call('accept_contract', {'event_id': 'OVERLAP-04'}, ctx)
+    assert 'result' in order and 'result' in accepted
+    while sim.day <= 6:
+        assert sim.commit_day().b2b_missed == 0

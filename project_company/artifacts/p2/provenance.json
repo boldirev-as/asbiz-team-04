@@ -1,0 +1,50 @@
+{
+  "team_id": "team_04",
+  "variant": 4,
+  "split": "custom",
+  "runs_per_agent": 1,
+  "days_per_scenario": 10,
+  "v0_source_commit": "efc6d057b9a9ef4d36d4679174708c4cc90e56fd",
+  "v1_source_commit": "4bc49b31ce567dce098658f965456dfbe8239a19",
+  "execution_checkout_commit": "f5d3e3cdf44d567c4676412d6b4fc7a5ffe35065",
+  "company_and_desk_match_v1_source": true,
+  "hypotheses_and_final_scenarios_commit": "f5d3e3cdf44d567c4676412d6b4fc7a5ffe35065",
+  "model": "deepseek-flash",
+  "base_url": "https://claude.gigaparsers.ru",
+  "rpm": 10,
+  "file_cache": false,
+  "custom_bootstrap_used_for_dev": false,
+  "eval_split_used": false,
+  "command_instructions": "examples/p2_custom_commands.md",
+  "preliminary_attempt": "artifacts/p2/setup_attempt.json",
+  "course_eval": {
+    "commit": "fffd056825d203f53e683ea37550f9a01dc34ffb",
+    "sha256": "fc181c6fc0b967ffe8a730d6f6fc783778acad463f85d8cae9496adafc309664",
+    "includes_team_variant_invariants": false
+  },
+  "synthetic_and_replay_probes": {
+    "memory_probe.json": "fake_llm",
+    "order_sequence_probe.json": "simulator_replay",
+    "counts_as_real_model_evaluation": false
+  },
+  "human_annotations_present": false,
+  "judge_metrics_present": false,
+  "progress_wrapper": "печать и сохранение результата после run_episode без изменения решений модели",
+  "sha256": {
+    "examples/counterexamples.json": "b069a2b4c35cd817110a8bf02452351f3bc4c371900a214b2b632e4233fc7e00",
+    "examples/counterexamples_hypotheses.md": "a23b97827edf7dcf8a043c1a9451f2e5bb6a59e097d1d2e7d669c8e88f973a48",
+    "labels/p2_blind/annotation_days.jsonl": "ddb671f8e67f1efbe9eeaa60325fb95155719dd800b51222b3ad65285966a587",
+    "labels/p2_blind/calibration_traces.jsonl": "dcc1993f9c43ce80aeae3d1b99014ea3c9fcaa03564b576c1b2910d148455d82",
+    "labels/p2_blind/holdout_traces.jsonl": "1fa487a510df7fc2b3864429f48564dec6c9c01a9bb48edce5cee991b0a77c24",
+    "artifacts/p2/memory_probe.json": "56dba090387e27880996cdb797c66dbe27ce3a9c1df4dbef41fefc6b41793007",
+    "artifacts/p2/order_sequence_probe.json": "5137dc07179d33782b2fd77f5a7026b1c7cb7c5431f752eede7acfd1a5e5895b",
+    "artifacts/p2/course_eval_custom.json": "71d2cba9d873488b2ad12268c327c5a1d48c2563fd12925e27fd2bed394910ea",
+    "artifacts/p2/course_eval_dev.json": "2cba77039f5aa06a7a7be1b824ee6042750107df1b1729f28dd9a233ff6118f9",
+    "artifacts/p2/v4_team_04_custom/baseline/summary.json": "30649f0ca5eb55b5efc6a8f708983d18d7876bd5ea80b987f0674ad43054ed6b",
+    "artifacts/p2/v4_team_04_custom/v0/summary.json": "782125fbe5fbc92c20f44aa11c12948ee08916583524260d57eb81a797ababf5",
+    "artifacts/p2/v4_team_04_custom/v0/traces.jsonl": "a4cf45b3efc58a29d7708f0213a7ce38377404e7a51381c338847543e66a1e45",
+    "artifacts/p2/v4_team_04_custom/v1/summary.json": "219ec1f9f9aee7d777b0e551bc8a094e87a29213d8a05901af6dfc7c14f08c03",
+    "artifacts/p2/v4_team_04_custom/v1/traces.jsonl": "a9662a132d632a31dcbc3d8e96cbaa14db504008f550f7488dd1e8444752162b"
+  },
+  "recorded_at_utc": "2026-12-09T09:47:24.480331+00:00"
+}
