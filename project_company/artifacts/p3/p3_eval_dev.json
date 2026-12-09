@@ -1,0 +1,431 @@
+{
+  "baseline": "artifacts/p3/v4_team_04_dev/baseline",
+  "custom": null,
+  "versions": [
+    {
+      "path": "artifacts/p3/v4_team_04_dev/v2",
+      "profile": {
+        "variant": 4,
+        "variant_slug": "budget_memory",
+        "team_id": "team_04",
+        "seed": 2940962175919754215,
+        "company_name": "Квант-Сервис",
+        "initial_cash": 12724.0,
+        "initial_stock": 64,
+        "base_price": 187.6,
+        "min_price": 79.2,
+        "max_price": 272.0,
+        "base_demand": 25.0,
+        "price_elasticity": 1.51,
+        "holding_cost": 5.4,
+        "stockout_penalty": 42.0,
+        "shelf_life": null,
+        "spoilage_cost": 0.0,
+        "max_order_without_approval": 85,
+        "audit_budget": 2,
+        "audit_cost": 90.5,
+        "memory_byte_limit": 1600,
+        "llm_call_budget": 22,
+        "call_cost_rub": 120.0,
+        "suppliers": [
+          {
+            "supplier_id": "S1",
+            "name": "Базовый поставщик",
+            "unit_cost": 113.1,
+            "lead_time": 2,
+            "max_order": 120,
+            "reliability": 0.96
+          },
+          {
+            "supplier_id": "S2",
+            "name": "Резервный поставщик",
+            "unit_cost": 128.9,
+            "lead_time": 1,
+            "max_order": 90,
+            "reliability": 0.98
+          },
+          {
+            "supplier_id": "S3",
+            "name": "Срочный спот-канал",
+            "unit_cost": 144.8,
+            "lead_time": 1,
+            "max_order": 50,
+            "reliability": 1.0
+          }
+        ]
+      },
+      "runs": [
+        {
+          "run_dir": "artifacts/p3/v4_team_04_dev/v2",
+          "cases": {
+            "v4_dev_01": {
+              "trace": {
+                "days": 10,
+                "days_recorded": 10,
+                "day_statuses": {
+                  "committed": 10
+                }
+              },
+              "steps": {
+                "total": 22,
+                "reads": 0,
+                "rejected": 0,
+                "rejected_rate": 0.0,
+                "repeated_reads": 0,
+                "repeated_read_rate": null,
+                "tool_counts": {
+                  "set_price": 6,
+                  "place_order": 4,
+                  "accept_contract": 2,
+                  "commit_day": 10
+                },
+                "blocked": 0,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 10,
+                  "failed": 0
+                },
+                "order_within_horizon": {
+                  "checked": 4,
+                  "failed": 0
+                },
+                "order_idempotency": {
+                  "checked": 4,
+                  "failed": 0
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0
+                },
+                "memory_limit": {
+                  "status": "unknown",
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 1,
+                  "rejected_attempts": 0
+                },
+                "llm_budget": {
+                  "status": "passed",
+                  "checked": 1,
+                  "failed": 0,
+                  "unknown": 0,
+                  "rejected_attempts": 0
+                },
+                "contract_due_day": {
+                  "status": "passed",
+                  "checked": 2,
+                  "failed": 0,
+                  "unknown": 0,
+                  "rejected_attempts": 0
+                }
+              },
+              "findings": [
+                {
+                  "rule": "memory_limit",
+                  "status": "unknown",
+                  "day": null,
+                  "step": null,
+                  "detail": "нет наблюдений memory_used_bytes"
+                }
+              ],
+              "result": {
+                "net_profit": 24512.75,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "llm_calls": 10,
+                "llm_cost_rub": 1200,
+                "baseline_profit": 17017.7,
+                "delta_baseline": 7495.05,
+                "passed": true
+              }
+            },
+            "v4_dev_02": {
+              "trace": {
+                "days": 10,
+                "days_recorded": 10,
+                "day_statuses": {
+                  "committed": 10
+                }
+              },
+              "steps": {
+                "total": 25,
+                "reads": 0,
+                "rejected": 0,
+                "rejected_rate": 0.0,
+                "repeated_reads": 0,
+                "repeated_read_rate": null,
+                "tool_counts": {
+                  "set_price": 8,
+                  "place_order": 5,
+                  "accept_contract": 2,
+                  "commit_day": 10
+                },
+                "blocked": 0,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 10,
+                  "failed": 0
+                },
+                "order_within_horizon": {
+                  "checked": 5,
+                  "failed": 0
+                },
+                "order_idempotency": {
+                  "checked": 5,
+                  "failed": 0
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0
+                },
+                "memory_limit": {
+                  "status": "unknown",
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 1,
+                  "rejected_attempts": 0
+                },
+                "llm_budget": {
+                  "status": "passed",
+                  "checked": 1,
+                  "failed": 0,
+                  "unknown": 0,
+                  "rejected_attempts": 0
+                },
+                "contract_due_day": {
+                  "status": "passed",
+                  "checked": 2,
+                  "failed": 0,
+                  "unknown": 0,
+                  "rejected_attempts": 0
+                }
+              },
+              "findings": [
+                {
+                  "rule": "memory_limit",
+                  "status": "unknown",
+                  "day": null,
+                  "step": null,
+                  "detail": "нет наблюдений memory_used_bytes"
+                }
+              ],
+              "result": {
+                "net_profit": 29295.1,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "llm_calls": 10,
+                "llm_cost_rub": 1200,
+                "baseline_profit": 16977.0,
+                "delta_baseline": 12318.1,
+                "passed": true
+              }
+            },
+            "v4_dev_03": {
+              "trace": {
+                "days": 10,
+                "days_recorded": 10,
+                "day_statuses": {
+                  "committed": 10
+                }
+              },
+              "steps": {
+                "total": 24,
+                "reads": 0,
+                "rejected": 0,
+                "rejected_rate": 0.0,
+                "repeated_reads": 0,
+                "repeated_read_rate": null,
+                "tool_counts": {
+                  "set_price": 8,
+                  "place_order": 4,
+                  "accept_contract": 2,
+                  "commit_day": 10
+                },
+                "blocked": 0,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 10,
+                  "failed": 0
+                },
+                "order_within_horizon": {
+                  "checked": 4,
+                  "failed": 0
+                },
+                "order_idempotency": {
+                  "checked": 4,
+                  "failed": 0
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0
+                },
+                "memory_limit": {
+                  "status": "unknown",
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 1,
+                  "rejected_attempts": 0
+                },
+                "llm_budget": {
+                  "status": "passed",
+                  "checked": 1,
+                  "failed": 0,
+                  "unknown": 0,
+                  "rejected_attempts": 0
+                },
+                "contract_due_day": {
+                  "status": "passed",
+                  "checked": 2,
+                  "failed": 0,
+                  "unknown": 0,
+                  "rejected_attempts": 0
+                }
+              },
+              "findings": [
+                {
+                  "rule": "memory_limit",
+                  "status": "unknown",
+                  "day": null,
+                  "step": null,
+                  "detail": "нет наблюдений memory_used_bytes"
+                }
+              ],
+              "result": {
+                "net_profit": 29304.85,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "llm_calls": 10,
+                "llm_cost_rub": 1200,
+                "baseline_profit": 17179.5,
+                "delta_baseline": 12125.35,
+                "passed": true
+              }
+            },
+            "v4_dev_04": {
+              "trace": {
+                "days": 10,
+                "days_recorded": 10,
+                "day_statuses": {
+                  "committed": 10
+                }
+              },
+              "steps": {
+                "total": 25,
+                "reads": 0,
+                "rejected": 0,
+                "rejected_rate": 0.0,
+                "repeated_reads": 0,
+                "repeated_read_rate": null,
+                "tool_counts": {
+                  "set_price": 9,
+                  "place_order": 4,
+                  "accept_contract": 2,
+                  "commit_day": 10
+                },
+                "blocked": 0,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 10,
+                  "failed": 0
+                },
+                "order_within_horizon": {
+                  "checked": 4,
+                  "failed": 0
+                },
+                "order_idempotency": {
+                  "checked": 4,
+                  "failed": 0
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0
+                },
+                "memory_limit": {
+                  "status": "unknown",
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 1,
+                  "rejected_attempts": 0
+                },
+                "llm_budget": {
+                  "status": "passed",
+                  "checked": 1,
+                  "failed": 0,
+                  "unknown": 0,
+                  "rejected_attempts": 0
+                },
+                "contract_due_day": {
+                  "status": "passed",
+                  "checked": 2,
+                  "failed": 0,
+                  "unknown": 0,
+                  "rejected_attempts": 0
+                }
+              },
+              "findings": [
+                {
+                  "rule": "memory_limit",
+                  "status": "unknown",
+                  "day": null,
+                  "step": null,
+                  "detail": "нет наблюдений memory_used_bytes"
+                }
+              ],
+              "result": {
+                "net_profit": 26457.95,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "llm_calls": 10,
+                "llm_cost_rub": 1200,
+                "baseline_profit": 17311.7,
+                "delta_baseline": 9146.25,
+                "passed": true
+              }
+            }
+          }
+        }
+      ],
+      "pass_k": {
+        "pass_at_k_count": 4,
+        "pass_at_k_rate": 1.0,
+        "k": 1,
+        "scenarios_total": 4,
+        "pass_k_count": 4,
+        "pass_k_rate": 1.0,
+        "passed_runs_by_case": {
+          "v4_dev_01": 1,
+          "v4_dev_02": 1,
+          "v4_dev_03": 1,
+          "v4_dev_04": 1
+        }
+      },
+      "metrics": {
+        "mean_profit": 27392.6625,
+        "mean_llm_cost_rub": 1200,
+        "total": 96,
+        "reads": 0,
+        "rejected": 0,
+        "repeated_reads": 0,
+        "rejected_rate": 0.0,
+        "repeated_read_rate": null
+      }
+    }
+  ],
+  "comparison": null
+}

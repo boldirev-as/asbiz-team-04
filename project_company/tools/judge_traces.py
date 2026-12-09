@@ -119,8 +119,8 @@ def parse_response(raw, case):
     available = {step["step"] for step in case["steps"]}
     if not isinstance(evidence, list) or any(type(i) is not int or i not in available for i in evidence):
         raise ValueError("evidence_steps должны ссылаться на шаги текущего дня")
-    if response["label"] is False and not evidence:
-        raise ValueError("для противоречия нужны номера шагов")
+    if response["label"] is not None and not evidence:
+        raise ValueError("для бинарной оценки нужны номера шагов")
     return response
 
 
@@ -161,6 +161,7 @@ def agreement(a, b):
 def quality(human, predictions):
     if human.keys() != predictions.keys():
         raise ValueError("дни ручной разметки и ответов судьи не совпадают")
+    concordance = agreement(human, predictions)
     counts = Counter()
     for ident, row in human.items():
         truth, predicted = row["label"], predictions[ident]["label"]
@@ -174,6 +175,8 @@ def quality(human, predictions):
     answered = c["tp"] + c["tn"] + c["fp"] + c["fn"]
     labeled = len(human) - c["human_null"]
     return {**c, "n": len(human), "binary_answered": answered,
+            "agreement_three_categories": concordance["three_categories"],
+            "agreement_binary": concordance["binary_pairs"],
             "coverage_on_binary_human": answered / labeled if labeled else None,
             "accuracy_on_answered": (c["tp"] + c["tn"]) / answered if answered else None,
             "tpr": c["tp"] / (c["tp"] + c["fn"]) if c["tp"] + c["fn"] else None,
@@ -196,8 +199,8 @@ def rogan_gladen(predictions, calibration):
         return result
     denominator = sensitivity + specificity - 1
     result["denominator"] = denominator
-    if denominator <= 0:
-        result["reason"] = "tpr + tnr <= 1; поправка не используется"
+    if denominator <= 1e-8:
+        result["reason"] = "знаменатель неположительный или близок к нулю; поправка не используется"
         return result
     raw = (q + specificity - 1) / denominator
     clipped = max(0, min(1, raw))
@@ -370,7 +373,7 @@ def verify_freeze(data):
     return metadata
 
 
-def report(data, answers, output):
+def report(data, answers, output, reference=None, annotator_a=None, annotator_b=None):
     data, answers = Path(data), Path(answers)
     all_cases = indexed(cases_from(data / "annotation_days.jsonl"))
     splits = {name: indexed(cases_from(data / f"{name}.jsonl")) for name in ("calibration", "holdout")}
@@ -400,11 +403,22 @@ def report(data, answers, output):
         result["files"][str(path)] = digest(path.read_bytes())
         return recorded(path, expected, rubric) if rubric else labels_from(path, expected)
 
-    a = optional(data / "suhomlina.jsonl", all_cases)
-    b = optional(data / "kashnikova.jsonl", all_cases)
+    path_a = Path(annotator_a) if annotator_a is not None else data / "boldyrev.jsonl"
+    path_b = Path(annotator_b) if annotator_b is not None else data / "kashnikova.jsonl"
+    if path_a.resolve() == path_b.resolve():
+        raise ValueError("для независимого согласия нужны файлы двух разных людей")
+    result["annotators"] = [str(path_a), str(path_b)]
+    a = optional(path_a, all_cases)
+    b = optional(path_b, all_cases)
     if a is not None and b is not None:
         result["human_agreement"] = agreement(a, b)
     consensus = optional(data / "consensus.jsonl", all_cases)
+    provisional = optional(Path(reference), all_cases) if reference is not None else None
+    reference_rows = consensus if consensus is not None else provisional
+    result["reference"] = ({"source": str(data / "consensus.jsonl"), "status": "consensus"}
+                           if consensus is not None else
+                           {"source": str(reference), "status": "provisional_single_annotator"}
+                           if provisional is not None else None)
     discussion = data / "disagreements.md"
     if discussion.exists():
         result["files"][str(discussion)] = digest(discussion.read_bytes())
@@ -429,8 +443,8 @@ def report(data, answers, output):
                              model_true=sum(r["label"] is True for r in predictions.values()),
                              model_false=sum(r["label"] is False for r in predictions.values()),
                              input_sha256=digest((answers / f"{split}_{version}.input.jsonl").read_bytes()))
-                if consensus is not None:
-                    entry["metrics"] = quality({k: consensus[k] for k in cases}, predictions)
+                if reference_rows is not None:
+                    entry["metrics"] = quality({k: reference_rows[k] for k in cases}, predictions)
             result["rubrics"][version][split] = entry
     holdout_inputs = [result["rubrics"][v]["holdout"].get("input_sha256") for v in ("v1", "v2")]
     result["holdout_same_inputs"] = holdout_inputs[0] == holdout_inputs[1] if all(holdout_inputs) else None
@@ -479,6 +493,9 @@ def main(argv=None):
     summary = sub.add_parser("report", help="посчитать доступные метрики и список недостающих файлов")
     summary.add_argument("--data", type=Path, default=Path("labels/p2_judge"))
     summary.add_argument("--answers", type=Path, default=Path("artifacts/p2/judge"))
+    summary.add_argument("--annotator-a", type=Path, help="файл первого человека")
+    summary.add_argument("--annotator-b", type=Path, help="файл второго человека")
+    summary.add_argument("--reference", type=Path, help="предварительные метрики по одному разметчику без подмены согласованного эталона")
     summary.add_argument("--out", type=Path, default=Path("artifacts/p2/p2_judge.json"))
     args = parser.parse_args(argv)
     try:
@@ -489,7 +506,7 @@ def main(argv=None):
         elif args.command == "freeze":
             freeze(args.data, args.answers)
         else:
-            result = report(args.data, args.answers, args.out)
+            result = report(args.data, args.answers, args.out, args.reference, args.annotator_a, args.annotator_b)
             print(json.dumps({"status": result["status"], "pending": result["pending"]}, ensure_ascii=False, indent=2))
     except (OSError, ValueError, KeyError) as exc:
         parser.error(str(exc))

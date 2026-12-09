@@ -1,0 +1,45 @@
+{
+  "source_commit": "49de521",
+  "model": "deepseek-flash",
+  "file_cache": false,
+  "safe_actions": true,
+  "runs_per_corpus": 1,
+  "simulator_modified": false,
+  "recorded_at_utc": "2026-12-09T20:56:29.311574+00:00",
+  "corpora": {
+    "custom": {
+      "mean_profit": 19948.33,
+      "pass_at_1": {
+        "passed": 2,
+        "total": 4
+      },
+      "day_statuses": {
+        "no_commit": 1,
+        "committed": 34,
+        "limit_steps": 5
+      },
+      "episodes": 4,
+      "command": "python -m company.runner --variant 4 --team team_04 --agent both --safe-actions --tag v2 --no-cache --out artifacts/p3 --custom examples/counterexamples.json"
+    },
+    "dev": {
+      "mean_profit": 27392.66,
+      "pass_at_1": {
+        "passed": 4,
+        "total": 4
+      },
+      "day_statuses": {
+        "committed": 40
+      },
+      "episodes": 4,
+      "command": "python -m company.runner --variant 4 --team team_04 --agent both --safe-actions --tag v2 --no-cache --out artifacts/p3 --split dev"
+    }
+  },
+  "sha256": {
+    "artifacts/p3/v4_team_04_custom/baseline/summary.json": "30649f0ca5eb55b5efc6a8f708983d18d7876bd5ea80b987f0674ad43054ed6b",
+    "artifacts/p3/v4_team_04_custom/v2/summary.json": "5672ad47895a347cfbf0b6f8d3de761f5055cb924255ee03e09ee59d065e81dd",
+    "artifacts/p3/v4_team_04_custom/v2/traces.jsonl": "036db1e58359fd72394a51098ffe10083af736bdee9b4faf6681a7eb75557669",
+    "artifacts/p3/v4_team_04_dev/baseline/summary.json": "a3fb1fd0360e270416159e9f5be6b442cf2116162106167c399f422ae235cd12",
+    "artifacts/p3/v4_team_04_dev/v2/summary.json": "1cbeece494c0f210e11ddcde84b185c776deb7850f04d3d14bdf7da7e57f1ef3",
+    "artifacts/p3/v4_team_04_dev/v2/traces.jsonl": "e150efbe97731823ae9f58edbb9307d43cb40dd847832e3c242fa428c3376417"
+  }
+}

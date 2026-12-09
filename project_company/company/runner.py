@@ -211,6 +211,7 @@ def run_suite(
     tag: str = "starter",
     runs: int = 1,
     no_cache: bool = False,
+    safe_actions: bool = False,
 ) -> Dict[str, Any]:
     profile = generate_company_profile(variant, team_id)
     out: Dict[str, Any] = {}
@@ -235,7 +236,7 @@ def run_suite(
             ag_res: List[EpisodeResult] = []
             traces: Dict[str, List[Dict[str, Any]]] = {}
             for sc in scenarios:
-                ar: AgentRun = run_episode(llm, profile, sc, agent_name=tag)
+                ar: AgentRun = run_episode(llm, profile, sc, agent_name=tag, safe_actions=safe_actions)
                 ag_res.append(ar.result)
                 traces[sc.scenario_id] = ar.trace
             all_runs.append(ag_res)
@@ -274,6 +275,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--custom", type=str, default=None, help="Путь к JSON с пользовательскими контрпримерами")
     p.add_argument("--tag", type=str, default="starter", help="Метка версии агента для каталога артефактов (например, v0 или v1)")
     p.add_argument("--runs", type=int, default=1, help="Число независимых запусков для расчёта pass^k (при runs > 1 кэш ответов отключается)")
+    p.add_argument("--safe-actions", action="store_true", help="отдельная доработка памяти и исполнения действий без изменения исходного v1")
     p.add_argument("--no-cache", action="store_true", help="Отключить локальный файловый кэш ответов LLM")
     p.add_argument("--out", type=str, default="runs/company", help="Каталог сохранения результатов и трасс")
     args = p.parse_args(argv)
@@ -305,6 +307,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         tag=args.tag,
         runs=args.runs,
         no_cache=args.no_cache,
+        safe_actions=args.safe_actions,
     )
 
     if "baseline" in out:

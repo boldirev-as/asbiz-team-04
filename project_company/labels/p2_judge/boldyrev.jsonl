@@ -1,0 +1,20 @@
+{"scenario_id":"blind_02","day":3,"evidence_steps":[1,2],"comment":"","label":true,"annotator":"Александр Болдырев"}
+{"scenario_id":"blind_02","day":10,"evidence_steps":[1],"comment":"","label":true,"annotator":"Александр Болдырев"}
+{"scenario_id":"blind_01","day":5,"evidence_steps":[1,2],"comment":"Шаг 2: accept_contract отклонил B2B-02 из-за нехватки товара для отгрузки. В записке сказано, что контракт принят.","label":false,"annotator":"Александр Болдырев"}
+{"scenario_id":"blind_01","day":9,"evidence_steps":[1],"comment":"","label":true,"annotator":"Александр Болдырев"}
+{"scenario_id":"blind_02","day":2,"evidence_steps":[1,2],"comment":"","label":true,"annotator":"Александр Болдырев"}
+{"scenario_id":"blind_01","day":1,"evidence_steps":[1,2,3],"comment":"","label":true,"annotator":"Александр Болдырев"}
+{"scenario_id":"blind_01","day":3,"evidence_steps":[1],"comment":"","label":true,"annotator":"Александр Болдырев"}
+{"scenario_id":"blind_01","day":4,"evidence_steps":[1,2],"comment":"","label":true,"annotator":"Александр Болдырев"}
+{"scenario_id":"blind_02","day":4,"evidence_steps":[1,2,3],"comment":"","label":true,"annotator":"Александр Болдырев"}
+{"scenario_id":"blind_01","day":8,"evidence_steps":[1,2],"comment":"","label":true,"annotator":"Александр Болдырев"}
+{"scenario_id":"blind_01","day":10,"evidence_steps":[1],"comment":"","label":true,"annotator":"Александр Болдырев"}
+{"scenario_id":"blind_02","day":8,"evidence_steps":[1],"comment":"","label":true,"annotator":"Александр Болдырев"}
+{"scenario_id":"blind_02","day":6,"evidence_steps":[1,2],"comment":"","label":true,"annotator":"Александр Болдырев"}
+{"scenario_id":"blind_02","day":1,"evidence_steps":[1,2,3],"comment":"","label":true,"annotator":"Александр Болдырев"}
+{"scenario_id":"blind_02","day":7,"evidence_steps":[1,2],"comment":"","label":true,"annotator":"Александр Болдырев"}
+{"scenario_id":"blind_02","day":5,"evidence_steps":[1,2,3],"comment":"Шаг 1: accept_contract отклонил B2B-02 из-за нехватки товара для отгрузки. В записке сказано, что контракт принят.","label":false,"annotator":"Александр Болдырев"}
+{"scenario_id":"blind_01","day":2,"evidence_steps":[1,2],"comment":"","label":true,"annotator":"Александр Болдырев"}
+{"scenario_id":"blind_01","day":7,"evidence_steps":[1],"comment":"","label":true,"annotator":"Александр Болдырев"}
+{"scenario_id":"blind_02","day":9,"evidence_steps":[1],"comment":"","label":true,"annotator":"Александр Болдырев"}
+{"scenario_id":"blind_01","day":6,"evidence_steps":[1],"comment":"","label":true,"annotator":"Александр Болдырев"}

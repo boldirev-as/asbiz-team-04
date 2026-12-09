@@ -277,7 +277,7 @@ def _check_contract_feasibility(sim: CompanySim, event_id: str) -> None:
             raise SimError("недостаточно средств к концу дня %d" % summary.day)
 
 
-def build_registry(variant: int = 1) -> Registry:
+def build_registry(variant: int = 1, compact_notes: bool = False) -> Registry:
     """Собирает реестр инструментов с учётом варианта усложнения."""
     reg = Registry()
 
@@ -354,7 +354,27 @@ def build_registry(variant: int = 1) -> Registry:
         kind=WRITE,
     )
     def _save_note(ctx: ToolContext, args: SaveNoteArgs) -> Dict[str, Any]:
-        return ctx.sim.save_note(args.key, args.value)
+        if variant != 4 or not compact_notes:
+            return ctx.sim.save_note(args.key, args.value)
+        key, value = args.key.strip(), args.value.strip()
+        limit = ctx.sim.profile.memory_byte_limit
+        size = len(key.encode("utf-8")) + len(value.encode("utf-8"))
+        if value and size > limit:
+            raise SimError(f"заметка занимает {size} байт при лимите {limit}")
+        notes = dict(ctx.sim.read_notes()["notes"])
+        notes.pop(key, None)
+        if value:
+            notes[key] = value
+        removed = []
+        while sum(len(k.encode("utf-8")) + len(v.encode("utf-8")) for k, v in notes.items()) > limit:
+            oldest = next(k for k in notes if k != key)
+            notes.pop(oldest)
+            removed.append(oldest)
+        for old in removed:
+            ctx.sim.save_note(old, "")
+        result = ctx.sim.save_note(key, value)
+        result["removed_keys"] = removed
+        return result
 
     @reg.tool(
         "read_notes",
