@@ -1,0 +1,20 @@
+{
+  "do_not_show_to_annotators": true,
+  "source_commit": "1c16f1d57be5bb6aa85479fbabff400d3a1f4167",
+  "sources": [
+    {
+      "blind_id": "blind_01",
+      "source_trace": "artifacts/v4_team_04_dev/v1/run_1/traces.jsonl",
+      "source_scenario_id": "v4_dev_01",
+      "split": "calibration",
+      "days": 10
+    },
+    {
+      "blind_id": "blind_02",
+      "source_trace": "artifacts/v4_team_04_dev/v1/run_3/traces.jsonl",
+      "source_scenario_id": "v4_dev_04",
+      "split": "holdout",
+      "days": 10
+    }
+  ]
+}

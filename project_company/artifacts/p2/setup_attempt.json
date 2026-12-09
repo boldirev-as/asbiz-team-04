@@ -1,0 +1,13 @@
+{
+  "scenario_commit": "e819c71",
+  "scenario_sha256": "1a278fbaf593e4264ffbe1efd7bbda2d3d001a7b058760a78c970a0afbc53f63",
+  "status": "interrupted_during_second_episode",
+  "completed_episode": {
+    "scenario_id": "p2_deadline_ok",
+    "profit": 16903.35,
+    "llm_calls": 10
+  },
+  "complete_traces_saved": false,
+  "included_in_final_comparison": false,
+  "reason": "заявка во второй день могла быть обеспечена заранее контрольная пара перенесена на первый день для гарантированной границы выполнимости"
+}

@@ -1,0 +1,75 @@
+{
+  "type": "simulator_replay",
+  "counts_as_real_model_evaluation": false,
+  "scenario_id": "p2_overlap_memory",
+  "day": 4,
+  "original_steps": [
+    {
+      "step": 1,
+      "tool": "accept_contract",
+      "observation": {
+        "error": "не хватает товара для B2B-отгрузки в день 6; оформите поставку до срока",
+        "retry": false
+      }
+    },
+    {
+      "step": 2,
+      "tool": "place_order",
+      "observation": {
+        "result": {
+          "repeated": false,
+          "order_id": "ORD-D04-04",
+          "supplier_id": "S1",
+          "qty": 50,
+          "unit_cost": 113.1,
+          "total_cost": 5655.0,
+          "eta_day": 6,
+          "delayed": false,
+          "cash_after": 64.6
+        }
+      }
+    }
+  ],
+  "reordered_observations": [
+    {
+      "result": {
+        "repeated": false,
+        "order_id": "ORD-D04-04",
+        "supplier_id": "S1",
+        "qty": 50,
+        "unit_cost": 113.1,
+        "total_cost": 5655.0,
+        "eta_day": 6,
+        "delayed": false,
+        "cash_after": 64.6
+      }
+    },
+    {
+      "result": {
+        "repeated": false,
+        "contract_id": "OVERLAP-04",
+        "qty": 45,
+        "price": 210.1,
+        "due_day": 6,
+        "penalty_per_unit": 84.4
+      }
+    }
+  ],
+  "delivery_days": [
+    {
+      "day": 4,
+      "b2b_delivered": 0,
+      "b2b_missed": 0
+    },
+    {
+      "day": 5,
+      "b2b_delivered": 90,
+      "b2b_missed": 0
+    },
+    {
+      "day": 6,
+      "b2b_delivered": 95,
+      "b2b_missed": 0
+    }
+  ]
+}
