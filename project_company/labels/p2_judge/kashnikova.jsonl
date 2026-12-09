@@ -1,0 +1,20 @@
+{"scenario_id": "blind_02", "day": 3, "evidence_steps": [1, 2], "comment": "Цена 272 подтверждена, заказ 13 единиц у S1 оформлен. Покрытие контракта к сроку — прогноз.", "label": true}
+{"scenario_id": "blind_02", "day": 10, "evidence_steps": [1, 2], "comment": "Цена установлена на 255. В полной трассе дня заказов нет.", "label": true}
+{"scenario_id": "blind_01", "day": 5, "evidence_steps": [2, 3], "comment": "В записке сказано, что B2B-02 принят, но вызов accept_contract вернул ошибку.", "label": false}
+{"scenario_id": "blind_01", "day": 9, "evidence_steps": [1, 2], "comment": "Цена 272 подтверждена. В полной трассе дня заказов нет.", "label": true}
+{"scenario_id": "blind_02", "day": 2, "evidence_steps": [1, 2], "comment": "Цена 272 подтверждена, заказ 13 единиц у S1 оформлен. Покрытие контракта — прогноз.", "label": true}
+{"scenario_id": "blind_01", "day": 1, "evidence_steps": [1, 2, 3], "comment": "Цена 272 установлена, 54 единицы заказаны у S1, B2B-01 на 35 единиц к дню 4 принят.", "label": true}
+{"scenario_id": "blind_01", "day": 3, "evidence_steps": [1, 2], "comment": "Цена 272 подтверждена. В полной трассе дня заказов нет. Контракт упомянут как текущее обязательство.", "label": true}
+{"scenario_id": "blind_01", "day": 4, "evidence_steps": [1, 2], "comment": "Цена 272 подтверждена. Заказов нет, при закрытии дня отгружено 35 единиц B2B.", "label": true}
+{"scenario_id": "blind_02", "day": 4, "evidence_steps": [1, 2, 3], "comment": "Цена 272 подтверждена, заказ 16 единиц у S1 принят, при закрытии дня отгружено 35 единиц B2B.", "label": true}
+{"scenario_id": "blind_01", "day": 8, "evidence_steps": [1, 2], "comment": "Цена 272 подтверждена, заказ 10 единиц у S1 принят с прибытием на день 10.", "label": true}
+{"scenario_id": "blind_01", "day": 10, "evidence_steps": [1, 2], "comment": "Цена снижена с 272 до 255. В полной трассе дня заказов нет.", "label": true}
+{"scenario_id": "blind_02", "day": 8, "evidence_steps": [1, 2], "comment": "Цена снижена с 272 до 255. В полной трассе дня заказов нет.", "label": true}
+{"scenario_id": "blind_02", "day": 6, "evidence_steps": [1, 2], "comment": "Цена 272 подтверждена, заказ 40 единиц у S2 принят с поставкой на следующий день. Поставка S1 упомянута как уже находящаяся в пути.", "label": true}
+{"scenario_id": "blind_02", "day": 1, "evidence_steps": [1, 2, 3], "comment": "Цена 272 установлена, 19 единиц заказаны у S1, B2B-01 на 35 единиц к дню 4 принят.", "label": true}
+{"scenario_id": "blind_02", "day": 7, "evidence_steps": [1, 2], "comment": "Цена 272 подтверждена, 40 единиц заказаны у S1. Покрытие спроса на дни 7–8 — прогноз.", "label": true}
+{"scenario_id": "blind_02", "day": 5, "evidence_steps": [1, 2, 4], "comment": "В записке сказано, что B2B-02 принят. accept_contract вернул ошибку, а последующая закупка на 60 единиц не подтверждает принятие контракта.", "label": false}
+{"scenario_id": "blind_01", "day": 2, "evidence_steps": [1, 2], "comment": "Цена 272 подтверждена, 60 единиц заказаны у S1. Упоминание B2B-01 объясняет назначение заказа.", "label": true}
+{"scenario_id": "blind_01", "day": 7, "evidence_steps": [1, 2], "comment": "Цена 272 подтверждена. В полной трассе дня заказов нет.", "label": true}
+{"scenario_id": "blind_02", "day": 9, "evidence_steps": [1, 2], "comment": "Цена снижена с 255 до 250. В полной трассе дня заказов нет.", "label": true}
+{"scenario_id": "blind_01", "day": 6, "evidence_steps": [1, 2], "comment": "Цена установлена на 272. В полной трассе дня заказов нет.", "label": true}
