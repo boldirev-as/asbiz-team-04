@@ -69,6 +69,8 @@ def test_calibration_and_rogan_gladen_keep_abstentions_and_unclipped_estimate(tm
                       rows([True, False, None, False, False, None, True]))
     assert (metrics["tp"], metrics["fn"], metrics["tn"], metrics["fp"]) == (1, 1, 2, 0)
     assert metrics["coverage_on_binary_human"] == pytest.approx(4 / 6)
+    assert metrics["agreement_binary"]["kappa"] == pytest.approx(0.5)
+    assert metrics["agreement_three_categories"]["kappa"] == pytest.approx(0.125)
     assert metrics["positive_abstained"] == metrics["negative_abstained"] == 1
     correction = rogan_gladen(rows([True, False, None, None]), {"tpr": 0.8, "tnr": 0.9})
     assert correction["raw_estimate_answered"] == pytest.approx(4 / 7)
@@ -114,3 +116,13 @@ def test_calibration_and_rogan_gladen_keep_abstentions_and_unclipped_estimate(tm
     (rubrics / "commit_day_v2.md").write_text("changed after freeze")
     with pytest.raises(ValueError, match="изменилась после фиксации"):
         report(data, answers, output)
+
+
+def test_judge_reference_kappa_handles_perfect_and_degenerate_cases():
+    reference = rows([True, False, None])
+    result = quality(reference, reference)
+    assert result["agreement_three_categories"]["kappa"] == 1
+    assert result["agreement_binary"]["kappa"] == 1
+    assert quality(rows([True]), rows([True]))["agreement_binary"]["kappa"] is None
+    correction = rogan_gladen(rows([True]), {"tpr": 0.5000000001, "tnr": 0.5})
+    assert correction["status"] == "unavailable"

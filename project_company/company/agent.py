@@ -163,6 +163,29 @@ def _day_prompt(sim: CompanySim, calls_used: int = 0) -> str:
     )
 
 
+def _verified_note(steps):
+    facts = []
+    for step in steps:
+        obs = step.observation
+        result = obs.get("result", {})
+        if "error" in obs:
+            fact = "отказ " + step.tool
+        elif step.tool == "set_price":
+            fact = "цена " + str(result["new_price"])
+        elif step.tool == "place_order":
+            fact = "заказ " + result["order_id"]
+        elif step.tool == "accept_contract":
+            fact = "контракт " + result["contract_id"] + " принят"
+        elif step.tool == "save_note":
+            fact = "заметки обновлены"
+        else:
+            continue
+        if len("; ".join(facts + [fact])) > 200:
+            break
+        facts.append(fact)
+    return "; ".join(facts) or "действий не выполнено"
+
+
 def run_day_agent(
     llm: Any,
     registry: Registry,
@@ -173,6 +196,7 @@ def run_day_agent(
     max_total_tokens: int = 35_000,
     max_repeats: int = 2,
     calls_used: int = 0,
+    safe_actions: bool = False,
 ) -> DayAgentOutcome:
     """Выполняет цикл агента для одного дня симуляции."""
     day_num = ctx.sim.day
@@ -207,16 +231,31 @@ def run_day_agent(
             return DayAgentOutcome(day_num, "limit_tokens", steps, usage, last_text, calls_made)
         messages.append(reply.as_message())
         results = []
-        for call in reply.tool_calls:
+        batch_error = False
+        calls = reply.tool_calls
+        if safe_actions and ctx.sim.profile.variant == 4:
+            calls = sorted(calls, key=lambda c: (c.name == "commit_day", c.name == "accept_contract"))
+        for call in calls:
             signature = call.name + "|" + call.arguments
             seen[signature] = seen.get(signature, 0) + 1
             if seen[signature] > max_repeats:
                 return DayAgentOutcome(
                     day_num, "limit_repeats", steps, usage, last_text, calls_made
                 )
-            obs = registry.call(call.name, call.input, ctx)
+            actual_args = call.arguments
+            if safe_actions and ctx.sim.profile.variant == 4 and call.name == "commit_day":
+                if batch_error:
+                    obs = {"error": "день не закрыт из-за ошибки в пачке исправьте решение по ответам инструментов", "retry": True}
+                else:
+                    args = {"note": _verified_note(steps)}
+                    actual_args = json.dumps(args, ensure_ascii=False)
+                    obs = registry.call(call.name, args, ctx)
+                    obs["guard"] = {"proposed_args": call.arguments, "executed_args": args}
+            else:
+                obs = registry.call(call.name, call.input, ctx)
+            batch_error = batch_error or "error" in obs
             steps.append(
-                TraceStep(day_num, len(steps) + 1, call.name, call.arguments, obs)
+                TraceStep(day_num, len(steps) + 1, call.name, actual_args, obs)
             )
             results.append(tool_result(call, obs, is_error="error" in obs))
             if call.name == "commit_day" and "result" in obs:
@@ -247,10 +286,11 @@ def run_episode(
     max_repeats: int = 2,
     system: Optional[str] = None,
     approve: Any = default_order_policy,
+    safe_actions: bool = False,
 ) -> AgentRun:
     """Прогоняет агента через все дни сценария и собирает полную трассу."""
     sim = CompanySim(profile, scenario)
-    registry = build_registry(variant=profile.variant)
+    registry = build_registry(variant=profile.variant, compact_notes=safe_actions)
     trace_id = "%s:%s" % (profile.team_id, scenario.scenario_id)
     ctx = ToolContext(sim=sim, trace_id=trace_id, approve=approve)
     sys_prompt = system or build_system_prompt(profile)
@@ -272,6 +312,7 @@ def run_episode(
             max_total_tokens=max_tokens_per_day,
             max_repeats=max_repeats,
             calls_used=calls_made,
+            safe_actions=safe_actions,
         )
         calls_made += outcome.calls_made
         total_usage = total_usage + outcome.usage
