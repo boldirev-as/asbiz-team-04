@@ -55,7 +55,7 @@ python tools/eval_traces.py "$root/v0" --compare "$root/v1" --baseline "$root/ba
 python tools/judge_traces.py report
 ```
 
-человеческие файлы: labels/p2_judge/suhomlina.jsonl, kashnikova.jsonl и consensus.jsonl
+человеческие файлы: labels/p2_judge/boldyrev.jsonl, kashnikova.jsonl и consensus.jsonl
 правила разметки и запусков находятся в labels/p2_judge/README.md
 новый пакет отделяет известный пример ошибки от отложенной проверки
 исходный p2_blind сохранен для истории и для новой разметки не используется
@@ -69,4 +69,11 @@ python -m pytest tests/test_counterexamples.py::test_crash_notes_distinguish_sho
 
 ```bash
 python -m pytest tests/test_counterexamples.py::test_overlap_order_before_accept_can_supply_fourth_contract -v
+```
+
+отдельная проверка исправлений без подмены исходного v1
+
+```bash
+python -m company.runner --variant 4 --team team_04 --agent both --safe-actions --tag v2 --no-cache --custom examples/counterexamples.json --out artifacts/p3
+python -m company.runner --variant 4 --team team_04 --agent both --safe-actions --tag v2 --no-cache --split dev --out artifacts/p3
 ```
