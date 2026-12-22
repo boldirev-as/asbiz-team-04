@@ -1,5 +1,7 @@
 """Инструменты Квант-Сервиса и правила согласования."""
 
+from copy import copy
+from dataclasses import replace
 from typing import Annotated
 
 from company.tools import _check_contract_feasibility
@@ -87,6 +89,8 @@ def approve_action(tool, args, ctx):
     if tool.name == "place_order":
         return _approve_order(sim, args)
 
+    if args.price < sim.current_price and any(not c.fulfilled for c in sim.contracts.values()):
+        return False, "нельзя увеличивать розничный спрос снижением цены при открытом контракте"
     min_price = max(sim.profile.min_price, round(sim.suppliers["S1"].unit_cost * 0.85, 2))
     if not min_price <= args.price <= sim.profile.max_price:
         return False, f"допустимая розничная цена от {min_price} до {sim.profile.max_price} ₽"
@@ -137,7 +141,14 @@ def build_registry() -> Registry:
                    AcceptContractArgs, WRITE, "execution")
     def accept_contract(ctx, args):
         sim = ctx.env.sim
-        _check_contract_feasibility(sim, args.event_id)
+        forecast = copy(sim)
+        final_day = any(
+            r["event_id"] == args.event_id and r.get("offer_details", {}).get("due_day") == sim.scenario.days
+            for r in sim.get_reports(scope="sales")
+        )
+        if final_day:
+            forecast.profile = replace(sim.profile, base_demand=sim.profile.base_demand * 1.3)
+        _check_contract_feasibility(forecast, args.event_id)
         return sim.accept_contract(args.event_id)
 
     @registry.tool("commit_day", "Провести продажи, отгрузки и списания, затем закрыть день.",
