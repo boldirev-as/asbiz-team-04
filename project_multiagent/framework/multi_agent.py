@@ -23,6 +23,7 @@ class RoleSpec:
     system_prompt: str
     max_steps: int = 4
     color: str = "#2563eb"
+    stop_on_tool_error: bool = False
 
     def __post_init__(self):
         if not self.name or self.max_steps < 1:
@@ -151,6 +152,9 @@ def run_role_turn(llm, filtered_registry, ctx, role, user_prompt, *, max_steps=N
             for row in ctx.log[start:]:
                 row.update(role=role.name, round=round_num, step=len(out.steps) + 1)
                 out.steps.append(row)
+            if role.stop_on_tool_error and "error" in obs:
+                out.status, out.error = "tool_error", obs["error"]
+                return out
             results.append(tool_result(call, obs, is_error="error" in obs))
         messages.append({"role": "user", "content": results})
     return out
