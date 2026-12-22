@@ -1,7 +1,16 @@
 # team_04 - компания под управлением агентов
 
-репозиторий команды из трех человек для л11
 вариант 4 - budget_memory
+
+## финальный проект - Квант-Сервис
+
+проверяем, окупается ли разделение продаж и закупок при цене вызова 120 ₽. за 10 дней компания должна выполнять оптовые заявки и сохранять розничные продажи
+
+[отчёт и результаты](project_multiagent/report/report.md) · [гипотеза](project_multiagent/docs/concept.md) · [код](project_multiagent/my_project/) · [запуск и тесты](project_multiagent/CLAUDE.md) · [проверка](project_multiagent/report/verify_project.json)
+
+итоговые трассы для показа храним отдельно от git
+
+## практики 1 и 2
 
 задание: [общее описание](project_company/README.md) и [наш вариант](project_company/variants/variant_4_budget_memory/README.md)
 
